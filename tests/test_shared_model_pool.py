@@ -137,3 +137,29 @@ def test_assigned_model_bypasses_the_pool():
     assert b.is_busy() is False
     with b._lease():
         pass
+
+
+def test_failed_load_frees_idle_models_and_retries_once():
+    """Switching model on a 16 GB machine failed while the previous model was
+    still held: the pool frees the idle ones and tries again (spec 37)."""
+    pool = _SharedModelPool(idle_release_s=3600)
+    pool.get(("old.gguf", 0, -1), lambda: object())
+    attempts = []
+
+    def load_new():
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise RuntimeError("failed to allocate")
+        return object()
+
+    pool.get(("new.gguf", 0, -1), load_new)
+    assert len(attempts) == 2
+    assert pool.loaded_keys() == [("new.gguf", 0, -1)]
+    pool.clear()
+
+
+def test_failed_load_with_nothing_to_free_raises():
+    pool = _SharedModelPool(idle_release_s=3600)
+    with pytest.raises(RuntimeError):
+        pool.get(("new.gguf", 0, -1), lambda: (_ for _ in ()).throw(RuntimeError("boom")))
+    pool.clear()
