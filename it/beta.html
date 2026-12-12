@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <!-- Content-Security-Policy: same policy and same rationale as feedback.html
+       (static page, the only external code is Vemetric and the Tally embed). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.vemetric.com https://tally.so; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://hub.vemetric.com; frame-src https://tally.so; form-action 'self'; upgrade-insecure-requests" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Vemetric Analytics (obbligatorio su ogni pagina gh-pages) -->
+  <script>
+    window.vmtrcq = window.vmtrcq || [];
+    window.vmtrc = window.vmtrc || function (){window.vmtrcq.push(Array.prototype.slice.call(arguments))};
+  </script>
+  <script defer src="https://cdn.vemetric.com/main.js" id="vmtrc-scr" data-token="o10JyrtkgQ8RAn1q"></script>
+
+  <title>Spendif.ai: cerchiamo 20 persone per la beta</title>
+  <meta name="description" content="Prova Spendif.ai, l'app che mette in ordine gli estratti conto di tutte le tue banche sul tuo computer. Ai primi 20 che mandano un riscontro, licenza gratuita per sempre." />
+  <link rel="canonical" href="https://spendif.ai/it/beta.html" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Palette GitHub-dark, coerente con la landing Spendif.ai */
+    :root {
+      --bg:       #0d1117;
+      --surface:  #161b22;
+      --surface2: #21262d;
+      --border:   #30363d;
+      --blue:     #58a6ff;
+      --green:    #3fb950;
+      --text:     #e6edf3;
+      --muted:    #8b949e;
+      --radius:   12px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav {
+      background: rgba(13,17,23,0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      flex-shrink: 0;
+    }
+    .nav-logo {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .nav-logo span { color: var(--blue); }
+    .nav-badge {
+      font-size: .75rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--green);
+      padding: .2rem .7rem;
+      border-radius: 100px;
+      letter-spacing: .04em;
+      font-weight: 600;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 1rem;
+    }
+    h1 {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin-bottom: .6rem;
+      text-align: center;
+    }
+    .sub {
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 2.2rem;
+      text-align: center;
+    }
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 2rem 0 .6rem;
+    }
+    p { margin-bottom: .8rem; }
+    ol, ul { margin: 0 0 .8rem 1.3rem; }
+    li { margin-bottom: .35rem; }
+    a { color: var(--blue); }
+
+    .offer {
+      background: var(--surface);
+      border: 1px solid var(--green);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.4rem;
+      margin: 1.5rem 0;
+    }
+    .offer strong { color: var(--green); }
+
+    .promise {
+      background: var(--surface);
+      border-left: 3px solid var(--blue);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 1rem 1.2rem;
+      margin: 1rem 0;
+    }
+
+    .form-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: .5rem;
+      margin-top: 1rem;
+    }
+    .form-wrap iframe {
+      width: 100%;
+      border: 0;
+      /* dynamicHeight aggiorna l'altezza da solo; questo è solo il valore iniziale */
+      min-height: 360px;
+      background: transparent;
+    }
+    .small { color: var(--muted); font-size: .85rem; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: .82rem;
+      flex-shrink: 0;
+      margin-top: 2rem;
+    }
+    footer a { text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="https://spendif.ai/it/">💸 Spendif<span>.ai</span></a>
+    <span class="nav-badge">Beta · 20 posti</span>
+  </nav>
+
+  <main>
+    <h1>Cerchiamo 20 persone che provino Spendif.ai</h1>
+    <p class="sub">Un'app per il computer che mette in ordine gli estratti conto di tutte le tue banche, senza mandarli da nessuna parte.</p>
+
+    <h2>Cos'è</h2>
+    <p>Scarichi dalla banca l'estratto conto in CSV o Excel, lo trascini nell'app e Spendif.ai riconosce da solo le colonne, il segno di entrate e uscite, i giroconti fra i tuoi conti e la categoria di ogni movimento. Tutte le banche finiscono in un registro unico.</p>
+    <p>Niente account e niente collegamento alla banca. Il modello che categorizza può girare sul tuo computer: in quel caso i tuoi movimenti non escono dal disco.</p>
+
+    <div class="offer">
+      <p><strong>Ai primi 20 che mandano un riscontro reale: licenza gratuita per sempre.</strong></p>
+      <p style="margin-bottom:0">Oggi l'app si scarica gratis. Quando diventerà a pagamento costerà 19,99 euro l'anno: chi è fra i primi 20 non pagherà mai, né questa versione né le successive.</p>
+    </div>
+
+    <h2>Cosa ti chiediamo</h2>
+    <ol>
+      <li>Lascia qui sotto la tua email.</li>
+      <li>Scarica l'app per macOS (Apple Silicon), Windows o Linux e importa almeno un estratto conto vero, tuo.</li>
+      <li>Scrivici cosa è andato bene e cosa no: dove ti sei bloccato, cosa ha sbagliato, cosa ti è servito. Anche tre righe vanno bene, purché vengano da un uso vero.</li>
+    </ol>
+    <p>Il posto si conta dal riscontro, non dall'iscrizione: i primi 20 riscontri reali ricevono la licenza, legata all'email da cui li hanno mandati.</p>
+
+    <h2>La garanzia</h2>
+    <div class="promise">
+      <p>La licenza vale finché Spendif.ai è sviluppato e distribuito.</p>
+      <p style="margin-bottom:0">Se il progetto si ferma, l'ultima versione resta tua e continua a funzionare sul tuo computer: non dipende da un nostro server.</p>
+    </div>
+    <p class="small">La licenza te la mandiamo quando l'app diventerà a pagamento: fino ad allora non serve, l'app funziona già per intero.</p>
+
+    <h2>Lascia la tua email</h2>
+    <div class="form-wrap">
+      <!-- Tally form TALLY_BETA_FORM_ID: replace before publishing -->
+      <iframe
+        data-tally-src="https://tally.so/embed/TALLY_BETA_FORM_ID?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
+        loading="lazy"
+        title="Iscrizione alla beta di Spendif.ai"></iframe>
+    </div>
+    <p class="small">Usiamo l'email solo per la beta e per la licenza, e la cancelliamo se ce lo chiedi.</p>
+
+    <p style="text-align:center;margin-top:1.8rem"><a href="getting-started.html">Scarica l'app e leggi come si installa</a></p>
+  </main>
+
+  <footer>
+    <p>Spendif.ai è sviluppato da una persona sola · <a href="https://spendif.ai/it/">torna a Spendif.ai</a></p>
+  </footer>
+
+  <script src="https://tally.so/widgets/embed.js" defer></script>
+</body>
+</html>
