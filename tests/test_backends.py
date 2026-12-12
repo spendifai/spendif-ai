@@ -97,8 +97,9 @@ class TestLlamaCppErrorTranslation:
         backend._set_usage = lambda *a, **kw: None
         return backend
 
-    def test_llama_decode_minus_3_becomes_kv_overflow_message(self):
-        """The -3 return code is mapped to a KV-cache-overflow message."""
+    def test_llama_decode_minus_3_becomes_memory_message(self):
+        """The -3 return code means the computation failed, in practice for lack
+        of memory: it must not send the user to raise the context (spec 37)."""
         from core.llm_backends import LlamaCppBackend, LLMValidationError
         import pytest
 
@@ -118,8 +119,8 @@ class TestLlamaCppErrorTranslation:
                 json_schema={"type": "object", "properties": {}, "required": []},
             )
         msg = str(ei.value).lower()
-        assert "kv cache" in msg, msg
-        assert "context window" in msg, msg
+        assert "memory" in msg, msg
+        assert "exceeded" not in msg, msg
         assert "4096" in str(ei.value), "the current n_ctx should be surfaced"
         # The original llama_decode text is kept in the Detail tail.
         assert "llama_decode returned -3" in str(ei.value)

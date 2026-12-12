@@ -166,15 +166,15 @@ _DEFAULT_LOCALE = _LOCALE["en"]
 # ── UI labels (multi-language minimal set for the wizard itself) ───────────────
 _UI: dict[str, dict] = {
     "it": {"next": "Avanti →", "back": "← Indietro", "start": "🚀 Inizia!",
-           "step_labels": ["Lingua", "Titolari", "Conti", "Tassonomia", "Categorie", "Conferma", "Primo import"]},
+           "step_labels": ["Lingua", "Titolari", "Conti", "Schema categorie", "Conferma categorie", "Conferma", "Primo import"]},
     "en": {"next": "Next →",   "back": "← Back",      "start": "🚀 Let's go!",
-           "step_labels": ["Language", "Owners", "Accounts", "Taxonomy", "Categories", "Confirm", "First import"]},
+           "step_labels": ["Language", "Owners", "Accounts", "Category scheme", "Confirm categories", "Confirm", "First import"]},
     "fr": {"next": "Suivant →","back": "← Retour",    "start": "🚀 Commencer!",
-           "step_labels": ["Langue", "Titulaires", "Comptes", "Taxonomie", "Catégories", "Confirmer", "Premier import"]},
+           "step_labels": ["Langue", "Titulaires", "Comptes", "Schéma des catégories", "Confirmer les catégories", "Confirmer", "Premier import"]},
     "de": {"next": "Weiter →", "back": "← Zurück",    "start": "🚀 Loslegen!",
-           "step_labels": ["Sprache", "Inhaber", "Konten", "Taxonomie", "Kategorien", "Bestätigen", "Erster Import"]},
+           "step_labels": ["Sprache", "Inhaber", "Konten", "Kategorienschema", "Kategorien bestätigen", "Bestätigen", "Erster Import"]},
     "es": {"next": "Siguiente →","back": "← Atrás",   "start": "🚀 ¡Empezar!",
-           "step_labels": ["Idioma", "Titulares", "Cuentas", "Taxonomía", "Categorías", "Confirmar", "Primer import"]},
+           "step_labels": ["Idioma", "Titulares", "Cuentas", "Esquema de categorías", "Confirmar categorías", "Confirmar", "Primer import"]},
 }
 
 
