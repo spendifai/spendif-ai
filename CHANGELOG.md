@@ -6,6 +6,12 @@ Versioning follows [Calendar Versioning](https://calver.org/) as YYYY.M.N from 2
 
 ## [Unreleased]
 
+## [2026.12.0] - 2026-12-12
+
+### Fixed
+- With some local models the reading of a statement could swap money in and money out on accounts with separate debit and credit columns: the model must now name the role of every column, and the sign no longer depends on a column it skipped
+- A dependency with a known security flaw (opentelemetry) updated
+
 ## [2026.11.0] - 2026-11-10
 
 ### Changed
