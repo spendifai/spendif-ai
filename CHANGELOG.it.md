@@ -8,6 +8,14 @@ Il versioning segue [Calendar Versioning](https://calver.org/) nella forma AAAA.
 
 ## [Unreleased]
 
+## [2026.12.1] - 2026-12-12
+
+### Corretto
+- Su un Mac con 16 GB di memoria il modello locale consigliato non leggeva nessun estratto conto: con il contesto su automatico l'app ora lo calcola sulla memoria che la scheda grafica concede, comprimendo la memoria di lavoro del modello dove serve. Sui computer con più memoria non cambia niente
+- Cambiare modello non fallisce più perché il precedente è ancora in memoria, e quando al modello manca memoria il messaggio lo dice invece di dare la colpa alla lunghezza del testo
+- I passi della configurazione iniziale si chiamano "Schema categorie" e "Conferma categorie", come nel resto dell'app; l'avviso del download non indica più una dimensione fissa e non dice che il modello verrà scaricato dopo mentre lo sta scaricando
+- Il passo Importa non mostra più un'etichetta tecnica di confidenza e parla di movimenti, non di transazioni
+
 ## [2026.12.0] - 2026-12-12
 
 ### Corretto
