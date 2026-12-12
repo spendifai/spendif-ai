@@ -30,7 +30,7 @@
       --blue:     #58a6ff;
       --green:    #3fb950;
       --text:     #e6edf3;
-      --muted:    #8b949e;
+      --muted:    #b1bac4;
       --radius:   12px;
     }
 
@@ -124,8 +124,10 @@
       margin: 1rem 0;
     }
 
+    /* The Tally form is drawn with its own light theme (dark text): on the
+       dark page it needs a white card, or the text disappears. */
     .form-wrap {
-      background: var(--surface);
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: .5rem;
@@ -237,7 +239,7 @@
     <div class="form-wrap">
       <!-- Tally form 7XdvGL (https://tally.so/r/7XdvGL) -->
       <iframe
-        data-tally-src="https://tally.so/embed/7XdvGL?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
+        data-tally-src="https://tally.so/embed/7XdvGL?alignLeft=1&hideTitle=1&dynamicHeight=1"
         loading="lazy"
         title="Iscrizione alla beta di Spendif.ai"></iframe>
     </div>
