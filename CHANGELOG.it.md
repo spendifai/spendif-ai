@@ -12,7 +12,7 @@ Il versioning segue [Calendar Versioning](https://calver.org/) nella forma AAAA.
 
 ### Corretto
 - Con alcuni modelli locali la lettura di un estratto poteva scambiare entrate e uscite nei conti con colonne Dare e Avere separate: ora il modello deve dichiarare il ruolo di ogni colonna, e il segno non dipende più da una colonna saltata
-- Aggiornata una dipendenza con una vulnerabilità nota (opentelemetry)
+- Aggiornate due dipendenze con vulnerabilità note (opentelemetry, filelock)
 
 ## [2026.11.0] - 2026-11-10
 

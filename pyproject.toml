@@ -69,9 +69,9 @@ dependencies = [
     # Security pin: opentelemetry-api<1.45.1 carries CVE-2026-114603 (pip-audit
     # gate). Transitive dep of azure-ai-ml through azure-monitor-opentelemetry.
     "opentelemetry-api>=1.45.1",
-    # Security pin: filelock<4.2.1 carries CVE-2026-112907, 112913, 112940
+    # Security pin: filelock<4.3.0 carries CVE-2026-144336, 144352 and 28 more (same fix release)
     # (pip-audit gate). Transitive dep of huggingface-hub.
-    "filelock>=4.2.1",
+    "filelock>=4.3.0",
     # Testing
     "pytest>=8.0",
     "pytest-cov>=5.0",
