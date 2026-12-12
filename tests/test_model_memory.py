@@ -98,3 +98,112 @@ def test_not_a_gguf_gives_no_shape(tmp_path):
     path = tmp_path / "model.gguf"
     path.write_bytes(b"nope")
     assert mm.read_attention_shape(str(path)) is None
+
+
+class _FakeFunction:
+    """Stand-in for a ctypes function of the ggml library.
+
+    Attributes:
+        implementation: the Python callable run on call.
+        restype: set by the caller, ignored.
+        argtypes: set by the caller, ignored.
+    """
+
+    def __init__(self, implementation):
+        self.implementation = implementation
+        self.restype = None
+        self.argtypes = None
+
+    def __call__(self, *args):
+        return self.implementation(*args)
+
+
+def _fake_ggml(devices):
+    """A ggml_function lookalike serving ``devices``: list of (name, total bytes)."""
+    import ctypes
+
+    def memory(index, free_pointer, total_pointer):
+        ctypes.cast(total_pointer, ctypes.POINTER(ctypes.c_size_t)).contents.value = devices[index][1]
+
+    table = {
+        "ggml_backend_dev_count": _FakeFunction(lambda: len(devices)),
+        "ggml_backend_dev_get": _FakeFunction(lambda index: index),
+        "ggml_backend_dev_name": _FakeFunction(lambda index: devices[index][0].encode()),
+        "ggml_backend_dev_memory": _FakeFunction(memory),
+    }
+    return table.get
+
+
+def test_accelerator_memory_skips_processor_devices(monkeypatch):
+    """BLAS and CPU are not where the model lives: the first GPU answers."""
+    from core import runtime_info
+
+    monkeypatch.setattr(runtime_info, "ggml_function", _fake_ggml([("BLAS", 0), ("CPU", 64 * mm.GIB), ("MTL0", 11 * mm.GIB)]))
+    assert mm.accelerator_memory_bytes() == 11 * mm.GIB
+
+
+def test_no_accelerator_gives_none(monkeypatch):
+    from core import runtime_info
+
+    monkeypatch.setattr(runtime_info, "ggml_function", _fake_ggml([("CPU", 64 * mm.GIB)]))
+    assert mm.accelerator_memory_bytes() is None
+
+
+def test_library_without_the_api_gives_none(monkeypatch):
+    from core import runtime_info
+
+    monkeypatch.setattr(runtime_info, "ggml_function", lambda name: None)
+    assert mm.accelerator_memory_bytes() is None
+
+
+def test_plan_for_model_on_a_16_gb_mac(tmp_path, monkeypatch):
+    """End to end on a file: header read, size read, memory asked, plan made."""
+    path = tmp_path / "model.gguf"
+    _write_gguf(path, {"gemma3.block_count": 48, "gemma3.attention.head_count": 16, "gemma3.attention.head_count_kv": 8,
+                       "gemma3.attention.key_length": 256, "gemma3.attention.value_length": 256, "gemma3.embedding_length": 3840})
+    monkeypatch.setattr(mm.os.path, "getsize", lambda _path: GEMMA3_12B_BYTES)
+    monkeypatch.setattr(mm, "accelerator_memory_bytes", lambda: int(10.67 * mm.GIB))
+    plan = mm.plan_for_model(str(path), ceiling=16384, on_accelerator=True)
+    assert plan.cache_type == "q8_0" and plan.n_ctx >= mm.MIN_USEFUL_CONTEXT
+
+
+def test_plan_for_model_on_the_processor_keeps_the_old_rule(tmp_path, monkeypatch):
+    path = tmp_path / "model.gguf"
+    _write_gguf(path, {"x.block_count": 4, "x.attention.head_count": 8, "x.embedding_length": 1024})
+    monkeypatch.setattr(mm, "accelerator_memory_bytes", lambda: pytest.fail("must not ask the accelerator"))
+    plan = mm.plan_for_model(str(path), ceiling=16384, on_accelerator=False)
+    assert (plan.n_ctx, plan.cache_type) == (16384, "f16")
+
+
+def test_plan_for_missing_file_keeps_the_old_rule():
+    plan = mm.plan_for_model("/nonexistent/model.gguf", ceiling=16384, on_accelerator=False)
+    assert (plan.n_ctx, plan.cache_type) == (16384, "f16")
+
+
+def test_backend_loads_with_the_planned_context_and_cache(tmp_path, monkeypatch):
+    """The plan reaches llama.cpp: context and q8_0 cache types on a 16 GB Mac."""
+    import llama_cpp
+
+    import core.llm_backends as lb
+
+    path = tmp_path / "model.gguf"
+    _write_gguf(path, {"gemma3.context_length": 131072, "gemma3.block_count": 48, "gemma3.attention.head_count": 16,
+                       "gemma3.attention.head_count_kv": 8, "gemma3.attention.key_length": 256,
+                       "gemma3.attention.value_length": 256, "gemma3.embedding_length": 3840})
+    received = {}
+
+    def fake_llama(**kwargs):
+        received.update(kwargs)
+        return object()
+
+    monkeypatch.setattr(llama_cpp, "Llama", fake_llama)
+    monkeypatch.setattr(lb, "load_ggml_backend_plugins", list)
+    monkeypatch.setattr(lb, "SHARED_MODELS", lb._SharedModelPool(idle_release_s=3600))
+    monkeypatch.setattr(lb.LlamaCppBackend, "_adaptive_cap_from_db", lambda self, model_path: None)
+    monkeypatch.setattr(mm.os.path, "getsize", lambda _path: GEMMA3_12B_BYTES)
+    monkeypatch.setattr(mm, "accelerator_memory_bytes", lambda: int(10.67 * mm.GIB))
+
+    lb.LlamaCppBackend(model_path=str(path), n_ctx=0, n_gpu_layers=-1)
+    assert received["type_k"] == mm.GGML_TYPE_IDS["q8_0"] == received["type_v"]
+    assert mm.MIN_USEFUL_CONTEXT <= received["n_ctx"] < 16384
+    lb.SHARED_MODELS.clear()
