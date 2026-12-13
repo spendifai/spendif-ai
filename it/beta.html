@@ -3,7 +3,7 @@
 <head>
   <!-- Content-Security-Policy: same policy and same rationale as feedback.html
        (static page, the only external code is Vemetric and the Tally embed). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.vemetric.com https://tally.so; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://hub.vemetric.com; frame-src https://tally.so; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.vemetric.com https://tally.so; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://hub.vemetric.com; frame-src https://tally.so https://www.youtube-nocookie.com; form-action 'self'; upgrade-insecure-requests" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -185,6 +185,13 @@
       margin-top: 2rem;
     }
     footer a { text-decoration: none; }
+
+    /* Flow videos: YouTube embeds from the privacy-enhanced domain, no cookies
+       until the visitor presses play. */
+    .videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; margin: .8rem 0 1rem; }
+    .video { margin: 0; }
+    .video iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #000; display: block; }
+    .video figcaption { font-size: .85rem; color: var(--muted); margin-top: .35rem; }
   </style>
 </head>
 <body>
@@ -218,6 +225,26 @@
     <div class="offer open-only">
       <p><strong>Ai primi 20 che mandano un riscontro reale: licenza gratuita per sempre.</strong></p>
       <p style="margin-bottom:0">Oggi l'app si scarica gratis. Quando diventerà a pagamento costerà 19,99 euro l'anno: chi è fra i primi 20 non pagherà mai, né questa versione né le successive.</p>
+    </div>
+
+    <h2>Cosa aspettarsi</h2>
+    <p>Tre video brevi, senza audio e con i sottotitoli: com'è l'app prima di installarla.</p>
+    <div class="videos">
+      <figure class="video">
+        <iframe src="https://www.youtube-nocookie.com/embed/YMTVu-ibP34?rel=0" title="Questa spesa c'è davvero?" loading="lazy"
+          allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <figcaption>Questa spesa c'è davvero?</figcaption>
+      </figure>
+      <figure class="video">
+        <iframe src="https://www.youtube-nocookie.com/embed/GY_oddKjS0E?rel=0" title="Due banche, un posto solo" loading="lazy"
+          allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <figcaption>Due banche, un posto solo</figcaption>
+      </figure>
+      <figure class="video">
+        <iframe src="https://www.youtube-nocookie.com/embed/PxOz14AUtl8?rel=0" title="Il primo avvio" loading="lazy"
+          allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <figcaption>Il primo avvio</figcaption>
+      </figure>
     </div>
 
     <h2>Cosa ti chiediamo</h2>

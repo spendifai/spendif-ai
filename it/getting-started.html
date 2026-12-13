@@ -12,7 +12,7 @@
        page silently. On static pages with no user input the value left is
        bounding WHERE external code, connections and frames may come from, and
        that part is strict. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.vemetric.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://hub.vemetric.com; frame-src 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.vemetric.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://hub.vemetric.com; frame-src https://www.youtube-nocookie.com; form-action 'self'; upgrade-insecure-requests" />
   <!-- Language: English is canonical, the switch happens client-side towards a
        published translation only. Rule and rationale: PROJECT_BLUEPRINT 3.0quinquies.
        Loaded in <head>, before rendered content, so nobody sees a flash of the
@@ -296,6 +296,13 @@
     /* ── Footer ────────────────────────────────────────────────────────── */
     footer { border-top: 1px solid var(--border); padding: 2rem 1.5rem; text-align: center; color: var(--muted); font-size: 0.9rem; }
     footer a { color: var(--blue); }
+
+    /* Flow videos: YouTube embeds from the privacy-enhanced domain, no cookies
+       until the visitor presses play. */
+    .videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; margin: .8rem 0 1rem; }
+    .video { margin: 0; }
+    .video iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #000; display: block; }
+    .video figcaption { font-size: .85rem; color: var(--muted); margin-top: .35rem; }
   </style>
 </head>
 <body>
@@ -334,6 +341,27 @@
         <li><strong>Riconciliazione carta-conto</strong> <span class="beta-tag">(beta)</span>: appaia gli addebiti carta con le spese sottostanti per evitare il double-counting<span class="beta-note">(edge cases ancora in raffinamento)</span></li>
         <li><strong>Rilevazione giroconti</strong> <span class="beta-tag">(beta)</span>: matcha i giroconti tra i tuoi conti perché non gonfino i dashboard<span class="beta-note">(edge cases ancora in raffinamento)</span></li>
       </ul>
+    </section>
+    <section id="videos">
+      <h2>Guardala prima</h2>
+      <p>Tre video brevi, senza audio e con i sottotitoli.</p>
+      <div class="videos">
+        <figure class="video">
+          <iframe src="https://www.youtube-nocookie.com/embed/YMTVu-ibP34?rel=0" title="Questa spesa c'è davvero?" loading="lazy"
+            allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <figcaption>Questa spesa c'è davvero?</figcaption>
+        </figure>
+        <figure class="video">
+          <iframe src="https://www.youtube-nocookie.com/embed/GY_oddKjS0E?rel=0" title="Due banche, un posto solo" loading="lazy"
+            allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <figcaption>Due banche, un posto solo</figcaption>
+        </figure>
+        <figure class="video">
+          <iframe src="https://www.youtube-nocookie.com/embed/PxOz14AUtl8?rel=0" title="Il primo avvio" loading="lazy"
+            allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <figcaption>Il primo avvio</figcaption>
+        </figure>
+      </div>
     </section>
     <section id="download">
       <h2><span class="step-num">1</span>Scarica per il tuo sistema</h2>
