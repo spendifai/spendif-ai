@@ -12,7 +12,7 @@
        page silently. On static pages with no user input the value left is
        bounding WHERE external code, connections and frames may come from, and
        that part is strict. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.vemetric.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://hub.vemetric.com; frame-src 'none'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.vemetric.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://hub.vemetric.com; frame-src https://www.youtube-nocookie.com; form-action 'self'; upgrade-insecure-requests" />
   <!-- Language: English is canonical, the switch happens client-side towards a
        published translation only. Rule and rationale: PROJECT_BLUEPRINT 3.0quinquies.
        Loaded in <head>, before rendered content, so nobody sees a flash of the
@@ -288,6 +288,13 @@
 
     footer { border-top: 1px solid var(--border); padding: 2rem 1.5rem; text-align: center; color: var(--muted); font-size: 0.9rem; }
     footer a { color: var(--blue); }
+
+    /* Flow videos: YouTube embeds from the privacy-enhanced domain, no cookies
+       until the visitor presses play. */
+    .videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; margin: .8rem 0 1rem; }
+    .video { margin: 0; }
+    .video iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #000; display: block; }
+    .video figcaption { font-size: .85rem; color: var(--muted); margin-top: .35rem; }
   </style>
 </head>
 <body>
@@ -325,6 +332,27 @@
         <li><strong>Card-account reconciliation</strong> <span class="beta-tag">(beta)</span>: pairs credit-card settlements with the underlying expenses to avoid double-counting<span class="beta-note">(edge cases still being refined)</span></li>
         <li><strong>Internal transfer detection</strong> <span class="beta-tag">(beta)</span>: matches transfers across your own accounts so they don't inflate dashboards<span class="beta-note">(edge cases still being refined)</span></li>
       </ul>
+    </section>
+    <section id="videos">
+      <h2>See it first</h2>
+      <p>Three short videos, silent with subtitles.</p>
+      <div class="videos">
+        <figure class="video">
+          <iframe src="https://www.youtube-nocookie.com/embed/-LX3FWOnFBQ?rel=0" title="Is that purchase really there?" loading="lazy"
+            allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <figcaption>Is that purchase really there?</figcaption>
+        </figure>
+        <figure class="video">
+          <iframe src="https://www.youtube-nocookie.com/embed/2dYMRBIVFik?rel=0" title="Two banks, one place" loading="lazy"
+            allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <figcaption>Two banks, one place</figcaption>
+        </figure>
+        <figure class="video">
+          <iframe src="https://www.youtube-nocookie.com/embed/Zc4pJGCNkSg?rel=0" title="Getting started" loading="lazy"
+            allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <figcaption>Getting started</figcaption>
+        </figure>
+      </div>
     </section>
     <section id="download">
       <h2><span class="step-num">1</span>Download for your system</h2>
