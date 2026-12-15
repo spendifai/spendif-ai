@@ -1,7 +1,8 @@
 """Spendif.ai — Native desktop launcher.
 
-Starts a Streamlit server in a subprocess, shows a pywebview native window,
-and auto-downloads the recommended LLM model on first run.
+Starts a Streamlit server in a subprocess, shows a pywebview native window
+(on Linux the default browser instead, see _use_browser), and auto-downloads
+the recommended LLM model on first run.
 
 Usage (dev):
     cd sw_artifacts
@@ -128,13 +129,16 @@ except Exception as _e:
     except Exception:
         pass
 
+# Not fatal here: on Linux the interface opens in the browser and the window
+# library is never used (see _use_browser). On macOS and Windows a missing
+# webview is still fatal, and main() says so where the window is built.
 try:
     import webview  # pywebview
     print(f"imported webview from: {getattr(webview, '__file__', '?')}", flush=True)
 except Exception:
-    print("FATAL: import webview failed", flush=True)
+    webview = None  # type: ignore[assignment]
+    print("import webview failed: no native window on this machine", flush=True)
     traceback.print_exc()
-    raise
 
 # ---------------------------------------------------------------------------
 # Paths
@@ -729,6 +733,113 @@ def _track_viewport_height(window) -> None:
     window.events.resized += _soon
 
 
+def _use_browser() -> bool:
+    """Whether the interface opens in the default browser instead of a window.
+
+    WHY THE PLATFORM DECIDES, AND NOT AN ERROR
+        On Linux the bundle cannot open a native window: PyGObject has no
+        wheels and the distribution's python3-gi is built for another Python,
+        so pywebview finds neither GTK nor Qt. The import of webview succeeds
+        all the same, and the failure only comes inside webview.start(). A
+        fallback keyed on the import never fired, and every Linux package from
+        v0.3.2 to 2026.12.1 closed at start. Asking the platform cannot miss.
+        Decision 6 in documents/04_software_engineering/15_llm_runtime_packaging.md.
+
+    Returns:
+        True on Linux, False on macOS and Windows.
+    """
+    return sys.platform.startswith("linux")
+
+
+def _prepare_model(app_dir: Path) -> None:
+    """Start the background thread that makes the local model available.
+
+    Shared by the window and the browser path. The two used to carry their own
+    copy of this logic, and the copies drifted apart: the browser one still
+    looked for any .gguf on disk long after the window one had moved to the
+    recommended registry model (spec 36).
+
+    Only registry models count, and only before onboarding a download starts
+    on its own (spec 36, 3.1). The status file is pre-marked when a download is
+    coming, so the banner in the app shows up before the first byte.
+
+    Args:
+        app_dir: the application directory, already on sys.path after
+            _bootstrap_env.
+    """
+    from core.model_manager import detect_hw, local_catalog_model, recommended_chain
+
+    allow_download = not _onboarding_done()
+    recommended = recommended_chain(detect_hw())
+    recommended_on_disk = bool(recommended) and local_catalog_model(recommended[0]) is not None
+    if allow_download and not recommended_on_disk:
+        _write_status({
+            "pct": 0.0,
+            "msg": "Preparazione download modello AI...",
+            "elapsed_s": 0,
+            "eta_remaining_s": None,
+            "done": False,
+            "error": None,
+            "ts": time.time(),
+        })
+        print("_prepare_model: spawning model download thread", flush=True)
+        Thread(target=_download_model_bg, args=(app_dir, True), daemon=True).start()
+    else:
+        # With the model present LLAMA_CPP_MODEL_PATH still has to be in .env
+        # (it may have been removed): the same routine reports it and marks
+        # the status done at once, so no banner appears.
+        print("_prepare_model: model already present, skipping download", flush=True)
+        Thread(target=_download_model_bg, args=(app_dir, allow_download), daemon=True).start()
+
+
+def _run_in_browser(app_dir: Path, port: int) -> None:
+    """Start the server and hand the interface to the default browser.
+
+    How the application runs on Linux (see _use_browser). It is deliberately
+    plain: the window path shows a splash and injects an overlay so nobody
+    watches Streamlit load, while a tab opens only when the server already
+    answers. That order matters, and the test asserts it: opening the address
+    first shows the person a connection error.
+
+    HOW IT ENDS, and it is not obvious: closing the tab stops nothing, because
+    the browser is a viewer and not the application. This blocks on the server
+    process, so the application ends when that process does (logout, or the
+    next launch from the icon, which closes the previous instance), and the
+    cleanup runs on the way out. A "quit" in the interface is a decision of its
+    own and is not here.
+
+    Args:
+        app_dir: the application directory.
+        port: the free local port the server listens on.
+    """
+    import webbrowser
+
+    _bootstrap_env(app_dir)
+    _prepare_model(app_dir)
+
+    print("_run_in_browser: starting Streamlit...", flush=True)
+    server_proc = _start_streamlit(port, app_dir)
+    _write_instance_lock(server_proc)
+
+    url = f"http://127.0.0.1:{port}"
+    if not _wait_for_port(port):
+        print(f"_run_in_browser: the server did not answer on port {port} within 30 s", flush=True)
+        return
+
+    print(f"_run_in_browser: opening {url}", flush=True)
+    try:
+        opened = webbrowser.open(url)
+    except Exception as exc:  # noqa: BLE001 - a browser that will not open must not stop the server
+        print(f"_run_in_browser: could not open a browser ({exc!r})", flush=True)
+        opened = False
+    if not opened:
+        print(f"_run_in_browser: no browser opened; the interface is at {url}", flush=True)
+
+    print(f"_run_in_browser: serving on {url}, waiting for the server to end", flush=True)
+    server_proc.wait()
+    print(f"_run_in_browser: the server ended with code {server_proc.returncode}", flush=True)
+
+
 def main() -> None:
     print("main(): checking for stale instance lock...", flush=True)
     _SPENDIFAI_HOME.mkdir(parents=True, exist_ok=True)
@@ -749,6 +860,16 @@ def main() -> None:
 
     port = _get_free_port()
     print(f"main(): free port = {port}", flush=True)
+
+    if _use_browser():
+        print("main(): no native window on this platform, the interface opens in the browser", flush=True)
+        _run_in_browser(app_dir, port)
+        _cleanup()
+        print("main(): cleanup done, exiting", flush=True)
+        return
+
+    if webview is None:
+        raise RuntimeError("pywebview could not be imported, and this platform needs a native window")
 
     print(f"main(): splash HTML = {_SPLASH_HTML} (exists: {_SPLASH_HTML.exists()})", flush=True)
 
@@ -777,34 +898,8 @@ def main() -> None:
             _bootstrap_env(app_dir)
             print("_on_shown: bootstrap_env done", flush=True)
 
-            # 2. Pre-mark status file: lets the UI banner know a download is
-            #    coming, even before the bg thread has computed any progress.
-            #    We only set this if the model is NOT already on disk —
-            #    otherwise the banner would flash uselessly.
-            # Only registry models count, and only before onboarding a
-            # download starts on its own (spec 36, 3.1).
-            from core.model_manager import detect_hw, local_catalog_model, recommended_chain
-            allow_download = not _onboarding_done()
-            recommended = recommended_chain(detect_hw())
-            recommended_on_disk = bool(recommended) and local_catalog_model(recommended[0]) is not None
-            if allow_download and not recommended_on_disk:
-                _write_status({
-                    "pct": 0.0,
-                    "msg": "Preparazione download modello AI...",
-                    "elapsed_s": 0,
-                    "eta_remaining_s": None,
-                    "done": False,
-                    "error": None,
-                    "ts": time.time(),
-                })
-                print("_on_shown: spawning model download thread", flush=True)
-                Thread(target=_download_model_bg, args=(app_dir, True), daemon=True).start()
-            else:
-                print("_on_shown: model already present — skipping download", flush=True)
-                # If the model is present we still want LLAMA_CPP_MODEL_PATH in
-                # .env (in case it was removed). Reuse the bg routine but mark
-                # done immediately so the banner doesn't appear.
-                Thread(target=_download_model_bg, args=(app_dir, allow_download), daemon=True).start()
+            # 2. The model, in the background (shared with the browser path).
+            _prepare_model(app_dir)
 
             # 3. Start Streamlit immediately — it can render the wizard while
             #    the model downloads in the background. The wizard does not
