@@ -6,12 +6,16 @@ Versioning follows [Calendar Versioning](https://calver.org/) as YYYY.M.N from 2
 
 ## [Unreleased]
 
+## [2026.12.2] - 2026-12-15
+
 ### Fixed
 - On Linux the app did not start at all, from version 0.3.2 to 2026.12.1, with any of the three packages: the .deb closed as soon as it was opened, the .rpm and the Arch package could not find the program to run. On Linux the interface now opens in your default browser, and the .rpm and the Arch package carry the same self-contained program as the .deb, with nothing to install from the distribution
 - The app listened for connections from the whole local network, not only from your computer: anyone on the same network who found the port could open your data. It now answers only to your computer, on every system
+- When you save from the bar of a guided flow, the window shows that it is saving until the next step appears, and a second click does nothing; if saving fails the error stays in view. The next step no longer starts with the notes of the rules just written
 
 ### Changed
 - The .rpm comes in two builds, x86_64 and ARM64; the Arch package is x86_64
+- The check list shows its totals on the title row, so the month map starts higher; the dates to download are in bold
 
 ## [2026.12.1] - 2026-12-12
 
