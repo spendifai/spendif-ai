@@ -2,8 +2,11 @@
 <html lang="it">
 <head>
   <!-- Content-Security-Policy: same policy and same rationale as feedback.html
-       (static page, the only external code is Vemetric and the Tally embed). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.vemetric.com https://tally.so; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://hub.vemetric.com; frame-src https://tally.so https://www.youtube-nocookie.com; form-action 'self'; upgrade-insecure-requests" />
+       (static page, the only external code is Vemetric; the videos come from
+       youtube-nocookie). This is the page for friends and family, who received
+       its address by message: no form, feedback goes back on that message.
+       The page with the sign-up form for everyone else is beta_public.html. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.vemetric.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://hub.vemetric.com; frame-src https://www.youtube-nocookie.com; form-action 'self'; upgrade-insecure-requests" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -14,8 +17,9 @@
   </script>
   <script defer src="https://cdn.vemetric.com/main.js" id="vmtrc-scr" data-token="o10JyrtkgQ8RAn1q"></script>
 
-  <title>Spendif.ai: cerchiamo 20 persone per la beta</title>
-  <meta name="description" content="Prova Spendif.ai, l'app che mette in ordine gli estratti conto di tutte le tue banche sul tuo computer. Ai primi 20 che mandano un riscontro, licenza gratuita per sempre." />
+  <title>Spendif.ai: provala e dimmi come va</title>
+  <meta name="description" content="Prova Spendif.ai, l'app che mette in ordine gli estratti conto di tutte le tue banche sul tuo computer." />
+  <meta name="robots" content="noindex" />
   <link rel="canonical" href="https://spendif.ai/it/beta.html" />
 
   <style>
@@ -124,56 +128,16 @@
       margin: 1rem 0;
     }
 
-    /* The Tally form is drawn with its own light theme (dark text): on the
-       dark page it needs a white card, or the text disappears. */
-    .form-wrap {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: .5rem;
-      margin-top: 1rem;
-    }
-    .form-wrap iframe {
-      width: 100%;
-      border: 0;
-      /* dynamicHeight aggiorna l'altezza da solo; questo è solo il valore iniziale */
-      min-height: 360px;
-      background: transparent;
-    }
     .small { color: var(--muted); font-size: .85rem; }
 
-    .seats {
-      text-align: center;
-      margin: 0 auto 1.5rem;
-      max-width: 420px;
+    .download { text-align: center; margin: 1.6rem 0 2rem; }
+    .download-btn {
+      display: inline-block; padding: .8rem 1.6rem; border-radius: 8px;
+      background: var(--green); color: var(--bg); font-weight: 600; text-decoration: none;
     }
-    .seats-count { font-size: 1.05rem; margin-bottom: .5rem; }
-    .seats-count strong { color: var(--green); font-size: 1.4rem; }
-    .seats-bar {
-      height: 8px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 100px;
-      overflow: hidden;
-    }
-    .seats-fill {
-      height: 100%;
-      width: 100%;
-      background: var(--green);
-      transition: width .6s ease;
-    }
-    .closed-note {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem 1.2rem;
-      margin: 1rem 0;
-    }
-    body.beta-closed .closed-note { display: block; }
-    body.beta-closed .open-only { display: none; }
-    body.beta-closed .seats-fill { background: var(--muted); }
-    body.beta-closed .seats-count strong { color: var(--muted); }
+    .download-btn:hover { filter: brightness(1.1); }
+    .download p { margin-top: .6rem; }
+
 
     footer {
       border-top: 1px solid var(--border);
@@ -198,33 +162,25 @@
 
   <nav>
     <a class="nav-logo" href="https://spendif.ai/it/">💸 Spendif<span>.ai</span></a>
-    <span class="nav-badge" id="seats-badge">Beta · 20 posti</span>
+    <span class="nav-badge">Beta</span>
   </nav>
 
   <main>
-    <h1>Cerchiamo 20 persone che provino Spendif.ai</h1>
+    <h1>Prova Spendif.ai e dimmi come va</h1>
     <p class="sub">Un'app per il computer che mette in ordine gli estratti conto di tutte le tue banche, senza mandarli da nessuna parte.</p>
 
-    <!-- Seat counter: the numbers come from /beta_seats.json, updated by hand
-         for each real feedback received. Without JavaScript the static text
-         below stays, which is true until the first seat is taken. -->
-    <div class="seats" aria-live="polite">
-      <p class="seats-count" id="seats-count">Restano <strong>20</strong> posti su 20</p>
-      <div class="seats-bar" aria-hidden="true"><div class="seats-fill" id="seats-fill"></div></div>
-    </div>
-
-    <div class="closed-note">
-      <p><strong>I 20 posti sono stati presi: grazie a chi ha provato e ci ha scritto.</strong></p>
-      <p style="margin-bottom:0">L'app resta scaricabile gratis. Puoi ancora iscriverti alla lista d'attesa qui sotto: se apriremo altri posti, andranno in ordine di riscontro reale, non di iscrizione.</p>
+    <div class="download">
+      <a class="download-btn" href="getting-started.html">Scarica l'app</a>
+      <p class="small">Mac con chip Apple (M1 o successivi), Windows e Linux. Nella pagina trovi anche come si installa.</p>
     </div>
 
     <h2>Cos'è</h2>
     <p>Scarichi dalla banca l'estratto conto in CSV o Excel, lo trascini nell'app e Spendif.ai riconosce da solo le colonne, il segno di entrate e uscite, i giroconti fra i tuoi conti e la categoria di ogni movimento. Tutte le banche finiscono in un registro unico.</p>
     <p>Niente account e niente collegamento alla banca. Il modello che categorizza può girare sul tuo computer: in quel caso i tuoi movimenti non escono dal disco.</p>
 
-    <div class="offer open-only">
-      <p><strong>Ai primi 20 che mandano un riscontro reale: licenza gratuita per sempre.</strong></p>
-      <p style="margin-bottom:0">Oggi l'app si scarica gratis. Quando diventerà a pagamento costerà 19,99 euro l'anno: chi è fra i primi 20 non pagherà mai, né questa versione né le successive.</p>
+    <div class="offer">
+      <p><strong>Se la usi e mi racconti come ti trovi, non la pagherai mai.</strong></p>
+      <p style="margin-bottom:0">Oggi l'app si scarica gratis. Quando diventerà a pagamento costerà 19,99 euro l'anno: tu non pagherai né questa versione né le successive.</p>
     </div>
 
     <h2>Cosa aspettarsi</h2>
@@ -247,30 +203,19 @@
       </figure>
     </div>
 
-    <h2>Cosa ti chiediamo</h2>
+    <h2>Cosa ti chiedo</h2>
     <ol>
-      <li>Lascia qui sotto la tua email.</li>
-      <li>Scarica l'app per macOS (Apple Silicon), Windows o Linux e importa almeno un estratto conto vero, tuo.</li>
-      <li>Scrivici cosa è andato bene e cosa no: dove ti sei bloccato, cosa ha sbagliato, cosa ti è servito. Anche tre righe vanno bene, purché vengano da un uso vero.</li>
+      <li>Scarica l'app e importa almeno un estratto conto vero, tuo.</li>
+      <li>Rispondi al messaggio con cui ti ho mandato questo link e raccontami com'è andata: dove ti sei bloccato, cosa ha sbagliato, cosa ti è servito. Anche solo "non parte" o "non ho capito cosa fare" mi è utilissimo.</li>
     </ol>
-    <p>Il posto si conta dal riscontro, non dall'iscrizione: i primi 20 riscontri reali ricevono la licenza, legata all'email da cui li hanno mandati.</p>
+    <p>Per qualsiasi cosa, dall'installazione a un estratto che non legge bene, scrivimi quando vuoi: ti do una mano volentieri.</p>
 
     <h2>La garanzia</h2>
     <div class="promise">
       <p>La licenza vale finché Spendif.ai è sviluppato e distribuito.</p>
-      <p style="margin-bottom:0">Se il progetto si ferma, l'ultima versione resta tua e continua a funzionare sul tuo computer: non dipende da un nostro server.</p>
+      <p style="margin-bottom:0">Se il progetto si ferma, l'ultima versione resta tua e continua a funzionare sul tuo computer: non dipende da un mio server.</p>
     </div>
-    <p class="small">La licenza te la mandiamo quando l'app diventerà a pagamento: fino ad allora non serve, l'app funziona già per intero.</p>
-
-    <h2 id="form-title">Lascia la tua email</h2>
-    <div class="form-wrap">
-      <!-- Tally form 7XdvGL (https://tally.so/r/7XdvGL) -->
-      <iframe
-        data-tally-src="https://tally.so/embed/7XdvGL?alignLeft=1&hideTitle=1&dynamicHeight=1"
-        loading="lazy"
-        title="Iscrizione alla beta di Spendif.ai"></iframe>
-    </div>
-    <p class="small">Usiamo l'email solo per la beta e per la licenza, e la cancelliamo se ce lo chiedi.</p>
+    <p class="small">La licenza te la mando quando l'app diventerà a pagamento: fino ad allora non serve, l'app funziona già per intero.</p>
 
     <p style="text-align:center;margin-top:1.8rem"><a href="getting-started.html">Scarica l'app e leggi come si installa</a></p>
   </main>
@@ -279,35 +224,5 @@
     <p>Spendif.ai è sviluppato da una persona sola · <a href="https://spendif.ai/it/">torna a Spendif.ai</a></p>
   </footer>
 
-  <script src="https://tally.so/widgets/embed.js" defer></script>
-
-  <!-- Reads the seat counter so that updating it means editing one JSON file,
-       never this page. At zero seats the page switches to the waiting list:
-       the form stays, the offer box and the counter wording change. -->
-  <script>
-    (function () {
-      fetch('/beta_seats.json', { cache: 'no-store' })
-        .then(function (response) { return response.ok ? response.json() : null; })
-        .then(function (seatsData) {
-          if (!seatsData || !seatsData.total) { return; }
-          var seatsLeft = Math.max(0, seatsData.total - (seatsData.taken || 0));
-          var countElement = document.getElementById('seats-count');
-          var fillElement = document.getElementById('seats-fill');
-          var badgeElement = document.getElementById('seats-badge');
-          fillElement.style.width = (100 * seatsLeft / seatsData.total) + '%';
-          if (seatsLeft === 0) {
-            document.body.classList.add('beta-closed');
-            countElement.innerHTML = 'Posti esauriti: <strong>0</strong> su ' + seatsData.total;
-            badgeElement.textContent = 'Beta · lista d\'attesa';
-            document.getElementById('form-title').textContent = 'Iscriviti alla lista d\'attesa';
-          } else {
-            var seatsWord = seatsLeft === 1 ? 'Resta <strong>1</strong> posto' : 'Restano <strong>' + seatsLeft + '</strong> posti';
-            countElement.innerHTML = seatsWord + ' su ' + seatsData.total;
-            badgeElement.textContent = 'Beta · ' + seatsLeft + (seatsLeft === 1 ? ' posto' : ' posti');
-          }
-        })
-        .catch(function () { /* the static text stays */ });
-    })();
-  </script>
 </body>
 </html>
