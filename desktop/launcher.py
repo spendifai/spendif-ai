@@ -585,6 +585,11 @@ def _start_streamlit(port: int, app_dir: Path) -> subprocess.Popen:
         str(app_dir / "app.py"),
         "--global.developmentMode=false",
         "--server.port", str(port),
+        # Loopback only. Left unset, Streamlit binds every interface (0.0.0.0),
+        # and the ledger is then reachable, with no authentication, by anyone
+        # on the same network who finds the port. The window and the browser
+        # both open 127.0.0.1, so nothing local needs more.
+        "--server.address", "127.0.0.1",
         "--server.headless", "true",
         "--server.fileWatcherType", "none",
         "--browser.gatherUsageStats", "false",

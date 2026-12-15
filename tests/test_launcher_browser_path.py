@@ -165,3 +165,29 @@ def test_elsewhere_a_missing_window_library_is_still_fatal(monkeypatch, tmp_path
     with pytest.raises(RuntimeError, match="native window"):
         launcher.main()
     assert "browser path" not in events
+
+
+def test_the_server_listens_on_the_loopback_only(monkeypatch, tmp_path):
+    """Unset, Streamlit binds 0.0.0.0 and the ledger is open to the network."""
+    captured: dict = {}
+
+    class _Recorder:
+        """Captures the command instead of starting a process.
+
+        Attributes:
+            pid: a fake process id, read by the caller.
+        """
+
+        pid = 4242
+
+        def __init__(self, cmd, **kwargs):
+            captured["cmd"] = cmd
+
+    monkeypatch.setattr(launcher.subprocess, "Popen", _Recorder)
+    monkeypatch.setattr(launcher, "_LOG_DIR", tmp_path)
+    launcher._start_streamlit(8765, tmp_path)
+    launcher._procs.clear()
+
+    cmd = captured["cmd"]
+    assert "--server.address" in cmd, "no bind address: Streamlit listens on every interface"
+    assert cmd[cmd.index("--server.address") + 1] == "127.0.0.1"
