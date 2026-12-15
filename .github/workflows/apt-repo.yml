@@ -45,8 +45,10 @@ jobs:
     with:
       app_version: 9.9.9
       # The archive carries .deb files only; the Windows build would cost an
-      # hour of runner time here and prove nothing about apt.
+      # hour of runner time here and prove nothing about apt, and so would the
+      # .rpm and the Arch package.
       windows: false
+      rpm_and_arch: false
 
   validate:
     name: Generated archive works with a real apt

@@ -20,8 +20,9 @@
 #    There is no native window on Linux: PyGObject publishes no wheels and
 #    pycairo publishes them for Windows only, so a bundled Python cannot use
 #    the distribution's python3-gi, which is built for the ABI of the
-#    distribution's own Python. The launcher detects this and opens the
-#    default browser instead.
+#    distribution's own Python. On Linux the launcher therefore never builds a
+#    window: it starts the server and opens the default browser (decided by
+#    the platform, see _use_browser in desktop/launcher.py).
 # =============================================================================
 set -euo pipefail
 

@@ -8,6 +8,13 @@ Il versioning segue [Calendar Versioning](https://calver.org/) nella forma AAAA.
 
 ## [Unreleased]
 
+### Corretto
+- Su Linux l'app non partiva affatto, dalla versione 0.3.2 alla 2026.12.1, con nessuno dei tre pacchetti: il .deb si chiudeva appena aperto, il .rpm e il pacchetto Arch non trovavano il programma da avviare. Su Linux l'interfaccia ora si apre nel browser predefinito, e il .rpm e il pacchetto Arch portano lo stesso programma autocontenuto del .deb, senza niente da installare dalla distribuzione
+- L'app accettava connessioni da tutta la rete locale, non solo dal tuo computer: chiunque sulla stessa rete trovasse la porta poteva aprire i tuoi dati. Ora risponde solo al tuo computer, su tutti i sistemi
+
+### Cambiato
+- Il .rpm esce in due versioni, x86_64 e ARM64; il pacchetto Arch è x86_64
+
 ## [2026.12.1] - 2026-12-12
 
 ### Corretto

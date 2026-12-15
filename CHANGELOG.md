@@ -6,6 +6,13 @@ Versioning follows [Calendar Versioning](https://calver.org/) as YYYY.M.N from 2
 
 ## [Unreleased]
 
+### Fixed
+- On Linux the app did not start at all, from version 0.3.2 to 2026.12.1, with any of the three packages: the .deb closed as soon as it was opened, the .rpm and the Arch package could not find the program to run. On Linux the interface now opens in your default browser, and the .rpm and the Arch package carry the same self-contained program as the .deb, with nothing to install from the distribution
+- The app listened for connections from the whole local network, not only from your computer: anyone on the same network who found the port could open your data. It now answers only to your computer, on every system
+
+### Changed
+- The .rpm comes in two builds, x86_64 and ARM64; the Arch package is x86_64
+
 ## [2026.12.1] - 2026-12-12
 
 ### Fixed
