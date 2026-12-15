@@ -165,9 +165,9 @@ Spendif.ai può girare come **applicazione desktop nativa** — una finestra nat
 | **macOS** (Homebrew) | `brew tap spendifai/spendifai && brew install --cask spendifai` |
 | **Windows** | Right-click `install.ps1` → "Esegui con PowerShell" |
 | **Windows** (winget) | `winget install SpendifAi.SpendifAi` |
-| **Ubuntu/Debian** (.deb) | `bash packaging/linux/build-deb.sh && sudo apt install ./build/spendifai_*.deb` |
+| **Ubuntu/Debian** (.deb) | `bash packaging/linux/build-deb.sh --bundle-dir dist/SpendifAi && sudo apt install ./build/spendifai_*.deb` (serve prima il bundle Linux: `uv run --no-sync --extra desktop pyinstaller desktop.spec`) |
 | **Ubuntu/Debian** (script) | `bash packaging/linux/install-debian.sh` |
-| **Red Hat/Fedora** (.rpm) | `bash packaging/linux/build-rpm.sh && sudo dnf install ./build/spendifai-*.rpm` |
+| **Red Hat/Fedora** (.rpm) | `bash packaging/linux/build-rpm.sh --bundle-dir dist/SpendifAi && sudo dnf install ./build/spendifai-*.rpm` (serve prima il bundle Linux) |
 | **Red Hat/Fedora** (script) | `bash packaging/linux/install-redhat.sh` |
 
 > **macOS: solo Apple Silicon.** Il DMG è compilato su runner arm64 e non è
