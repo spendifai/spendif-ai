@@ -6,6 +6,20 @@ Versioning follows [Calendar Versioning](https://calver.org/) as YYYY.M.N from 2
 
 ## [Unreleased]
 
+## [2026.12.1] - 2026-12-12
+
+### Fixed
+- On a Mac with 16 GB of memory the recommended local model could not read any statement: with the context on automatic the app now sizes it on the memory the graphics card grants, compressing the model's working memory where needed. Machines with more memory behave as before
+- Changing model no longer fails because the previous one is still in memory, and when the model runs out of memory the message says so instead of blaming the length of the text
+- The setup steps are called "Category scheme" and "Confirm categories", as everywhere else; the download notice no longer states a fixed size nor says the model will be downloaded later while it is downloading
+- The import step no longer shows an internal confidence label
+
+## [2026.12.0] - 2026-12-12
+
+### Fixed
+- With some local models the reading of a statement could swap money in and money out on accounts with separate debit and credit columns: the model must now name the role of every column, and the sign no longer depends on a column it skipped
+- Two dependencies with known security flaws (opentelemetry, filelock) updated
+
 ## [2026.11.0] - 2026-11-10
 
 ### Changed

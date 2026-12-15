@@ -124,11 +124,33 @@ class _SharedModelPool:
         with self._guard:
             slot = self._models.get(key)
             if slot is None:
-                slot = {"llm": loader(), "lock": threading.Lock(), "last_used": time.monotonic()}
+                slot = {"llm": self._load_freeing_idle(loader), "lock": threading.Lock(), "last_used": time.monotonic()}
                 self._models[key] = slot
             slot["last_used"] = time.monotonic()
             self._arm_timer()
             return slot
+
+    def _load_freeing_idle(self, loader) -> Any:
+        """Load a model; if that fails, free the models not in use and try once more.
+
+        A model stays loaded for ``idle_release_s`` after its last use, so
+        switching model (or pressing Test on another one) asked for room still
+        held by the previous one, and on a 16 GB machine the load failed
+        (spec 37, section 3). Models are not freed on every load: an import
+        that uses two models for different phases would reload them per file.
+        Called with the guard held.
+        """
+        try:
+            return loader()
+        except Exception:
+            idle = [k for k, s in self._models.items() if not s["lock"].locked()]
+            if not idle:
+                raise
+            for k in idle:
+                del self._models[k]
+            gc.collect()
+            logger.info("SharedModelPool: load failed, released %d idle model(s) and retrying", len(idle))
+            return loader()
 
     def busy(self, key: tuple) -> bool:
         with self._guard:
@@ -786,7 +808,7 @@ DEFAULT_GGUF_MODELS = {
     "gemma-4-E2B-it-Q4_K_M": {
         "url": "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_K_M.gguf",
         "size_gb": 3.1,
-        "description": "Google Gemma 4 E2B — qualità/velocità bilanciati (consigliato)",
+        "description": "Google Gemma 4 E2B: qualità/velocità bilanciati",
     },
     "gemma-4-E2B-it-Q3_K_M": {
         "url": "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q3_K_M.gguf",
@@ -947,23 +969,38 @@ class LlamaCppBackend(LLMBackend):
         # later is a backend the model was not offered.
         load_ggml_backend_plugins()
 
+        cache_type = "f16"
         if n_ctx == 0:
             detected = LlamaCppBackend.read_gguf_context_length(model_path) or 4096
             adaptive = self._adaptive_cap_from_db(model_path)
             cap = adaptive if adaptive else self.DEFAULT_N_CTX_CAP
-            n_ctx = min(detected, cap)
+            # The context that fits the accelerator's memory, not a fixed one
+            # (spec 37): on a 16 GB Mac the recommended model with 16384 tokens
+            # in f16 does not fit, and every call failed.
+            from core.model_memory import plan_for_model
+
+            plan = plan_for_model(model_path, ceiling=min(detected, cap), on_accelerator=n_gpu_layers != 0)
+            n_ctx, cache_type = plan.n_ctx, plan.cache_type
+            logger.info("LlamaCppBackend: context for %s: %s", Path(model_path).name, plan.reason)
         self._model_path = model_path
-        self._pool_key = (str(Path(model_path).resolve()), n_ctx, n_gpu_layers)
+        self._pool_key = (str(Path(model_path).resolve()), n_ctx, n_gpu_layers, cache_type)
 
         def _load():
+            from core.model_memory import GGML_TYPE_IDS
+
+            options: dict[str, Any] = {}
+            if cache_type != "f16":
+                options["type_k"] = GGML_TYPE_IDS[cache_type]
+                options["type_v"] = GGML_TYPE_IDS[cache_type]
             return Llama(
                 model_path=model_path,
                 n_ctx=n_ctx,
                 n_gpu_layers=n_gpu_layers,
                 n_batch=1024,       # larger batch → better GPU utilization on Metal
                 n_threads=1,        # with full GPU offload, CPU threads not needed for inference
-                flash_attn=True,    # faster attention on Metal (Apple Silicon)
+                flash_attn=True,    # faster attention on Metal (Apple Silicon); also required for a compressed V cache
                 verbose=False,
+                **options,
             )
 
         self._loader = _load
@@ -1339,15 +1376,15 @@ class LlamaCppBackend(LLMBackend):
                     f"lower n_ctx in LLM Settings. Detail: {exc}"
                 ) from exc
             # llama.cpp returns the integer status from llama_decode().
-            # `-3` is documented as "context full / KV cache overflow":
-            # the prompt plus the planned output exceed n_ctx.
-            #     https://github.com/ggerganov/llama.cpp/blob/master/include/llama.h
+            # `-3` is a failed computation, in practice the accelerator ran out
+            # of memory for the model plus its cache. It used to be reported
+            # as a prompt longer than the context, which sent users to raise
+            # the context: the opposite of the cure (spec 37, section 3).
             if "llama_decode" in lower and "-3" in error_msg:
                 raise LLMValidationError(
-                    f"LlamaCppBackend: KV cache overflow — the prompt exceeded "
-                    f"the current context window ({self._llm.n_ctx()} tokens). "
-                    f"Increase n_ctx in LLM Settings, or pick a model with a "
-                    f"larger context window. Detail: {exc}"
+                    f"LlamaCppBackend: the model did not find enough memory on this "
+                    f"computer (context {self._llm.n_ctx()} tokens). Quit and reopen "
+                    f"the app, or choose a smaller model. Detail: {exc}"
                 ) from exc
             # `-2` is the generic decode failure (often follow-up to OOM or
             # malformed grammar). Surface it with a hint so the user knows

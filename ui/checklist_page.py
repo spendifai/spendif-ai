@@ -6,6 +6,7 @@ transazioni per quel mese mostrano un'icona di assenza.
 """
 from __future__ import annotations
 
+import html
 import re
 from datetime import date, datetime
 
@@ -383,52 +384,80 @@ def _without_account(sentence: str, account: str | None) -> str:
     return rest[:1].upper() + rest[1:] if rest != sentence else sentence
 
 
+def _summary_line(total_movements: int, account_count: int, month_count: int) -> str:
+    """The totals of the page as one short line ("N movements · N accounts · N months").
+
+    It replaces three metric boxes that took a band of their own under the title:
+    on the title row the month map below starts higher on the screen.
+
+    Args:
+        total_movements: movements in the ledger, all accounts.
+        account_count: accounts shown as columns of the map.
+        month_count: distinct months with at least one movement.
+    """
+    def counted(key: str, count: int) -> str:
+        suffix = "one" if count == 1 else "other"
+        return t(f"checklist.summary.{key}_{suffix}", n=f"{count:,}".replace(",", "."))
+
+    return " · ".join([counted("movements", total_movements), counted("accounts", account_count), counted("months", month_count)])
+
+
+def _render_title_row(summary: str | None) -> None:
+    """Title on the left and, on the same row, the page totals on the right.
+
+    Args:
+        summary: the line from _summary_line, or None when there is nothing to count yet.
+    """
+    col_title, col_summary = st.columns([7, 3], vertical_alignment="center")
+    with col_title:
+        st.header(t("checklist.title"))
+    if summary:
+        col_summary.markdown(f'<div class="checklist-summary" style="text-align:right;opacity:.75">{html.escape(summary)}</div>', unsafe_allow_html=True)
+
+
 def render_checklist_page(engine) -> None:
-    st.header(t("checklist.title"))
+    """The check list: which months each account still misses, and how to fetch them.
+
+    The totals are read before the title so that they can share its row and
+    the month map starts as high as possible (UX spec, section 1.2).
+
+    Args:
+        engine: SQLAlchemy engine of the user's ledger.
+    """
+    held_svc = HeldMovementService(engine)
+    held_svc.hold_existing()          # future dates imported before the check existed,
+    # held first, so the totals on the title row already leave those movements out
+    cfg_svc = SettingsService(engine)
+    tx_svc  = TransactionService(engine)
+    account_rows      = cfg_svc.get_accounts()
+    defined_accounts  = [a.name for a in account_rows]
+    tx_account_labels = tx_svc.get_distinct_account_labels()
+    extra             = sorted(set(tx_account_labels) - set(defined_accounts))
+    all_accounts      = defined_accounts + extra
+    count_rows        = tx_svc.get_monthly_tx_counts()
+    if not all_accounts:
+        all_accounts = sorted({r.account_label for r in count_rows if r.account_label})
+
+    summary = None
+    if count_rows:
+        summary = _summary_line(sum(r.tx_count for r in count_rows), len(all_accounts), len({r.year_month for r in count_rows if r.year_month}))
+    _render_title_row(summary)
     st.caption(t("checklist.caption"))
 
-    held_svc = HeldMovementService(engine)
-    held_svc.hold_existing()          # future dates imported before the check existed
     if not _render_guidance(GuidedFlowService(engine)):
         return
     _render_held(held_svc)
 
-    cfg_svc = SettingsService(engine)
-    tx_svc  = TransactionService(engine)
-
     today = date.today()
     current_ym = today.strftime("%Y-%m")
-
-    # ── Carica dati ───────────────────────────────────────────────────────────
-    account_rows      = cfg_svc.get_accounts()
-    defined_accounts  = [a.name for a in account_rows]
-    tx_account_labels = tx_svc.get_distinct_account_labels()
-    tx_account_set    = set(tx_account_labels)
-    extra             = sorted(tx_account_set - set(defined_accounts))
-    all_accounts      = defined_accounts + extra
-
-    count_rows = tx_svc.get_monthly_tx_counts()
 
     # ── Stato vuoto ───────────────────────────────────────────────────────────
     if not all_accounts and not count_rows:
         st.info(t("checklist.no_data"))
         return
 
-    if not all_accounts:
-        all_accounts = sorted({r.account_label for r in count_rows if r.account_label})
-
     # ── Pivot table ───────────────────────────────────────────────────────────
     df = _build_pivot(count_rows, all_accounts, current_ym)
-
-    # ── Metriche sommario ─────────────────────────────────────────────────────
-    total_tx = sum(r.tx_count for r in count_rows)
-    n_months_with_data = len({r.year_month for r in count_rows if r.year_month})
-    col1, col2, col3 = st.columns(3)
-    col1.metric(t("checklist.total_tx"), f"{total_tx:,}".replace(",", "."))
-    col2.metric(t("checklist.accounts_monitored"), len(all_accounts))
-    col3.metric(t("checklist.months_with_data"), n_months_with_data)
-
-    st.divider()
 
     # ── Filtro opzionale ──────────────────────────────────────────────────────
     with st.expander(t("checklist.filters"), expanded=False):
