@@ -8,12 +8,16 @@ Il versioning segue [Calendar Versioning](https://calver.org/) nella forma AAAA.
 
 ## [Unreleased]
 
+## [2026.12.2] - 2026-12-15
+
 ### Corretto
 - Su Linux l'app non partiva affatto, dalla versione 0.3.2 alla 2026.12.1, con nessuno dei tre pacchetti: il .deb si chiudeva appena aperto, il .rpm e il pacchetto Arch non trovavano il programma da avviare. Su Linux l'interfaccia ora si apre nel browser predefinito, e il .rpm e il pacchetto Arch portano lo stesso programma autocontenuto del .deb, senza niente da installare dalla distribuzione
 - L'app accettava connessioni da tutta la rete locale, non solo dal tuo computer: chiunque sulla stessa rete trovasse la porta poteva aprire i tuoi dati. Ora risponde solo al tuo computer, su tutti i sistemi
+- Quando si salva dalla barra di un flusso guidato, la finestra mostra che sta salvando finché non compare il passo successivo, e un secondo clic non fa nulla; se il salvataggio fallisce l'errore resta visibile. Il passo successivo non si apre più con le note delle regole appena scritte
 
 ### Cambiato
 - Il .rpm esce in due versioni, x86_64 e ARM64; il pacchetto Arch è x86_64
+- La lista di controllo mostra i totali sulla riga del titolo, così la mappa dei mesi parte più in alto; le date da scaricare sono in grassetto
 
 ## [2026.12.1] - 2026-12-12
 
