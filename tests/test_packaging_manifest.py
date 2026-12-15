@@ -40,14 +40,11 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ENTRY_POINT = "app.py"
 
-# Every copy of the list, and how to read it. packaging/linux/arch/build/ is
-# absent on purpose: it is generated from packaging/linux/arch/PKGBUILD by
-# make-pkgbuild.sh, so it cannot drift on its own. build-deb.sh is absent too:
-# it copies the PyInstaller bundle whole, so its contents are desktop.spec's.
+# Every copy of the list, and how to read it. The three Linux packages are
+# absent on purpose: since 2026-12-15 the .deb, the .rpm and the Arch package
+# all copy the PyInstaller bundle whole, so their contents are desktop.spec's.
 MANIFESTS = (
     "desktop.spec",
-    "packaging/linux/build-rpm.sh",
-    "packaging/linux/arch/PKGBUILD",
 )
 
 

@@ -1,6 +1,5 @@
-# The per-user environment is built at FIRST LAUNCH, not here: this hook runs
-# as root and has no business creating anything in a user's home. See
-# /opt/spendifai/launch.sh, which every desktop entry points at.
+# Nothing is built here: the package carries its own Python and dependencies.
+# This hook runs as root and has no business touching a user's home.
 
 post_install() {
   cat <<'EOF'
@@ -10,8 +9,8 @@ post_install() {
   Launch it from the applications menu, or run:
       /opt/spendifai/launch.sh
 
-  The first start downloads the Python environment into ~/.spendifai
-  (a few hundred MB, once). Nothing is compiled.
+  The interface opens in your default browser. On first start the
+  recommended AI model is downloaded (about 3 GB, once).
 
   Your data stays in ~/.spendifai and survives removing the package.
 
@@ -21,8 +20,7 @@ EOF
 post_upgrade() {
   cat <<'EOF'
 
-  Spendif.ai updated. The next launch aligns ~/.spendifai/.venv with the
-  new lockfile by itself.
+  Spendif.ai updated. Close it and start it again from the menu.
 
 EOF
 }

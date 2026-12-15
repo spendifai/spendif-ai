@@ -1,87 +1,57 @@
 # Maintainer: Luigi Corsaro <lcorsaro69@gmail.com>
 #
-# Spendif.ai for Arch Linux, published on the AUR as `spendifai`.
+# Spendif.ai for Arch Linux.
 #
-# SAME SHAPE AS THE .deb AND .rpm: this package ships the source tree to
-# /opt/spendifai and a launcher that builds a per-user environment in
-# ~/.spendifai on first start. It does not vendor the Python dependencies,
-# and it compiles nothing - llama-cpp-python arrives as a prebuilt wheel
-# (see [tool.uv.sources] in pyproject.toml).
+# THE SAME BUNDLE AS THE .deb AND THE .rpm: its own Python, its own
+# dependencies, its own inference library with the Vulkan plugin beside it,
+# installed to /opt/spendifai. Until 2026.12.1 this recipe shipped the source
+# tree and built an environment at first launch, while launch.sh had already
+# moved to executing the bundle on 2026-10-10: the package installed and could
+# not start. Decision 7 in
+# documents/04_software_engineering/15_llm_runtime_packaging.md.
 #
-# WHY `arch=('any')`: nothing here is compiled at package time. The wheels
-# that are architecture-specific are picked by uv at first launch, from the
-# lockfile, for whatever machine is running.
+# WHY x86_64 ONLY: it is the only architecture of the official distribution.
 #
-# WHY `uv` is a hard dependency here and not in the .deb: Arch actually
-# packages uv, so we can depend on it instead of bootstrapping a binary from
-# the network in a post-install hook, which is what Debian and Fedora force
-# us to do. This is the better arrangement, not a different one.
+# WHY NO depends: everything the application needs is inside the bundle. The
+# Vulkan loader is optional; without it the application runs on the processor.
 #
-# RELEASE: bump pkgver, then run `updpkgsums` in this directory to refresh
-# the checksum before publishing to the AUR.
+# WHERE THE SOURCE COMES FROM: a tarball built from the linux-bundle artifact
+# by make-pkgbuild.sh, which also writes its checksum into a derived copy of
+# this file. This recipe is never built as committed. Publishing on the AUR
+# would need that tarball published as a release asset first.
 
 pkgname=spendifai
-pkgver=0.3.0
+pkgver=0.0.0
 pkgrel=1
 pkgdesc="Personal finance manager with local AI categorisation, fully offline"
-arch=('any')
+arch=('x86_64')
 url="https://github.com/spendifai/spendif-ai"
-license=('MIT')
-depends=(
-  'python'
-  'python-gobject'
-  'python-cairo'
-  'webkit2gtk-4.1'
-  'zenity'
-  'uv'
-  'git'
-  'curl'
-)
-optdepends=(
-  'gcc: optional local build for Qwen 3.5 SSM models (SPENDIFAI_SSM_BUILD=1)'
-  'make: same'
-  'cmake: same'
-  'nvidia-utils: CUDA build of llama-cpp-python on NVIDIA cards'
-)
-options=('!strip')
+license=('LicenseRef-PolyForm-Noncommercial-1.0.0')
+depends=()
+optdepends=('vulkan-icd-loader: graphics card acceleration through Vulkan')
+# The bundle is machine code built elsewhere: stripping breaks the manylinux
+# libraries (the reason strip is off in desktop.spec on Linux), and there is
+# nothing to split into a debug package.
+options=('!strip' '!debug')
 install="${pkgname}.install"
-source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
-sha256sums=('6461bf84d5a8c00f5f3ad43fa47cd79fee1ccdff5d26686a7d01cb3f359b3326')
+source=("${pkgname}-${pkgver}-linux-x86_64.tar.gz")
+sha256sums=('SKIP')
 
 package() {
-  cd "${srcdir}/spendif-ai-${pkgver}"
+  cd "${srcdir}/${pkgname}-${pkgver}"
 
   install -dm755 "${pkgdir}/opt/spendifai"
+  cp -a bundle/. "${pkgdir}/opt/spendifai/"
 
-  # Runtime code only: the same list the .deb ships, kept in step with
-  # APP_DIRS in packaging/linux/build-deb.sh.
-  local d
-  # nsi/ is deliberately absent. It is the generation input for
-  # core/static_rules.json, and core/static_rules.json is what runs
-  # (core/nsi_lookup.py reads it). Listing nsi/ here shipped 16 MB into
-  # locally built artifacts and nothing into CI ones, because the directory
-  # is gitignored: same artifact name, different contents per builder.
-  for d in api chat_bot config core db desktop prompts reports services support ui; do
-    [[ -d "$d" ]] && cp -r "$d" "${pkgdir}/opt/spendifai/$d"
-  done
-
-  local f
-  for f in app.py pyproject.toml uv.lock VERSION .env.example; do
-    [[ -f "$f" ]] && install -Dm644 "$f" "${pkgdir}/opt/spendifai/$f"
-  done
-
-  install -Dm755 packaging/linux/launch.sh "${pkgdir}/opt/spendifai/launch.sh"
+  install -Dm755 launch.sh "${pkgdir}/opt/spendifai/launch.sh"
 
   # How this copy got here, read by services/update_service.py to print the
   # right upgrade command. Packaged as a file rather than written by the
   # install hook, so pacman owns it and removes it with the package.
   echo "arch" | install -Dm644 /dev/stdin "${pkgdir}/opt/spendifai/.install_method"
 
-  install -Dm644 packaging/macos/spendifai_256.png \
-    "${pkgdir}/usr/share/icons/hicolor/256x256/apps/spendifai.png"
-  install -Dm644 packaging/macos/spendifai_256.png \
-    "${pkgdir}/opt/spendifai/spendifai.png"
-
+  install -Dm644 spendifai.png "${pkgdir}/usr/share/icons/hicolor/256x256/apps/spendifai.png"
+  install -Dm644 spendifai.png "${pkgdir}/opt/spendifai/spendifai.png"
   install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 
   install -Dm644 /dev/stdin "${pkgdir}/usr/share/applications/spendifai.desktop" <<'DESKTOP'
@@ -98,6 +68,11 @@ StartupWMClass=spendifai
 Keywords=finance;budget;bank;expense;
 DESKTOP
 
-  find "${pkgdir}/opt/spendifai" -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
-  find "${pkgdir}/opt/spendifai" -name '*.pyc' -delete 2>/dev/null || true
+  # Directories and programs 755, data and shared objects 644: a blanket 644
+  # strips the executable bit from the launcher and the package cannot start.
+  local root="${pkgdir}/opt/spendifai"
+  find "$root" -type d -exec chmod 755 {} +
+  find "$root" -type f -perm -u+x ! -name "*.so" ! -name "*.so.*" -exec chmod 755 {} +
+  find "$root" -type f \( ! -perm -u+x -o -name "*.so" -o -name "*.so.*" \) -exec chmod 644 {} +
+  chmod 755 "$root/launch.sh" "$root/SpendifAi"
 }

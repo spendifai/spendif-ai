@@ -375,7 +375,9 @@ jobs:
             packaging/linux/install-redhat.sh \
             packaging/linux/uninstall.sh \
             packaging/linux/build-deb.sh \
-            packaging/linux/build-rpm.sh
+            packaging/linux/build-rpm.sh \
+            packaging/linux/smoke-launch.sh \
+            packaging/linux/arch/make-pkgbuild.sh
 
       # ── Trivy (Docker image vulnerabilities) ────────────
       - name: Build Docker image for scanning

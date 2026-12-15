@@ -42,7 +42,10 @@ PATTERNS=(
   '*.msix:SpendifAi.msix'
   '*_amd64.deb:spendifai_amd64.deb'
   '*_arm64.deb:spendifai_arm64.deb'
-  '*.rpm:spendifai.rpm'
+  # Two .rpm since 2026-12-15, one per architecture. The stable name the site
+  # links stays on x86_64; aarch64 gets its own.
+  '*.x86_64.rpm:spendifai.rpm'
+  '*.aarch64.rpm:spendifai_aarch64.rpm'
   '*.pkg.tar.zst:spendifai.pkg.tar.zst'
 )
 

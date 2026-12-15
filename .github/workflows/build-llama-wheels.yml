@@ -37,8 +37,11 @@
 #
 # WHAT THIS WORKFLOW CAN AND CANNOT PROVE
 #   It can prove the plugin was built, travels inside the wheel, survives into
-#   the bundle and the package, and that the package installs and starts on
-#   Debian 12. It cannot prove a graphics card is used: a hosted runner has no
+#   the bundle and the packages, and that each package installs on its
+#   distribution and its application really starts there: the launcher runs
+#   from the desktop entry and the server answers (packaging/linux/smoke-launch.sh).
+#   Until 2026-12-15 "starts" meant the bundled interpreter running a probe,
+#   and no Linux package started for two months while this was green. It cannot prove a graphics card is used: a hosted runner has no
 #   Vulkan driver, so asking the library to enumerate devices here would report
 #   the processor and nothing else, whether or not the build is good. Device
 #   selection and the speed it buys are verified on a machine with a real card.
@@ -70,6 +73,10 @@ on:
         description: "Also build the Windows wheel and bundle"
         type: boolean
         default: true
+      rpm_and_arch:
+        description: "Also build and start the .rpm and the Arch package"
+        type: boolean
+        default: true
   workflow_dispatch:
     inputs:
       version:
@@ -81,7 +88,11 @@ on:
       - .github/workflows/build-llama-wheels.yml
       - desktop.spec
       - packaging/linux/build-deb.sh
+      - packaging/linux/build-rpm.sh
+      - packaging/linux/arch/**
       - packaging/linux/launch.sh
+      - packaging/linux/smoke-launch.sh
+      - desktop/launcher.py
 
 permissions:
   contents: read
@@ -472,10 +483,110 @@ jobs:
             /opt/spendifai/SpendifAi -c "$(cat /pkg/probe.txt)"
           '
 
+      - name: It starts from the desktop entry on Debian 12
+        # The step above proves the interpreter, not the application: it was
+        # green for every release from v0.3.2 to 2026.12.1, none of which
+        # started. This one runs launch.sh as a user and waits for the server.
+        run: bash packaging/linux/smoke-launch.sh --image debian:12 --package build/spendifai_*_${{ matrix.arch }}.deb
+
       - uses: actions/upload-artifact@v4
         with:
           name: spendifai-deb-${{ matrix.arch }}
           path: build/*.deb
+          retention-days: 14
+
+  linux-rpm:
+    # The same bundle as the .deb, packed for Fedora and started there. Until
+    # 2026.12.1 this package shipped the source tree while launch.sh executed
+    # the bundle, and it installed cleanly and could not start.
+    name: linux-rpm (${{ matrix.arch }})
+    needs: linux-bundle
+    # Unset on a pull request or a manual run, false only when a caller says
+    # so. Compared as text because null == false in an expression.
+    if: format('{0}', inputs.rpm_and_arch) != 'false'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-22.04
+          - arch: arm64
+            runner: ubuntu-22.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-bundle-${{ matrix.arch }}
+          path: bundle/
+
+      - name: Build the package
+        env:
+          APP_VERSION: ${{ inputs.app_version }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq rpm
+          chmod +x bundle/SpendifAi || true
+          VERSION_ARGS=()
+          [ -n "${APP_VERSION}" ] && VERSION_ARGS=(--version "${APP_VERSION}")
+          bash packaging/linux/build-rpm.sh --bundle-dir "$(pwd)/bundle" \
+            --arch "${{ matrix.arch }}" "${VERSION_ARGS[@]}"
+          ls -lh build/*.rpm
+          rpm -qpR build/*.rpm
+
+      - name: It starts from the desktop entry on Fedora 41
+        run: bash packaging/linux/smoke-launch.sh --image fedora:41 --package "$(ls build/*.rpm | head -1)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spendifai-rpm-${{ matrix.arch }}
+          path: build/*.rpm
+          retention-days: 14
+
+  linux-arch:
+    # x86_64 only: the official distribution has no other architecture. The
+    # package is built in an Arch container and started in a clean one, so a
+    # dependency the bundle forgot has to show itself.
+    name: linux-arch (amd64)
+    needs: linux-bundle
+    # Unset on a pull request or a manual run, false only when a caller says
+    # so. Compared as text because null == false in an expression.
+    if: format('{0}', inputs.rpm_and_arch) != 'false'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-bundle-amd64
+          path: bundle/
+
+      - name: Build the package inside an Arch container
+        env:
+          APP_VERSION: ${{ inputs.app_version }}
+        run: |
+          set -euo pipefail
+          chmod +x bundle/SpendifAi || true
+          VERSION="${APP_VERSION:-$(tr -d '[:space:]' < VERSION)}"
+          bash packaging/linux/arch/make-pkgbuild.sh --release "$VERSION" \
+            --bundle-dir "$(pwd)/bundle" --out "$PWD/build/arch"
+          docker run --rm -v "$PWD/build/arch:/pkg" -w /pkg archlinux:base-devel bash -c '
+            set -e
+            # makepkg refuses to run as root, deliberately.
+            useradd -m builder
+            chown -R builder /pkg
+            su builder -c "makepkg -f"
+          '
+          ls -lh build/arch/*.pkg.tar.zst
+
+      - name: It starts from the desktop entry on Arch
+        run: bash packaging/linux/smoke-launch.sh --image archlinux:base --package "$(ls build/arch/*.pkg.tar.zst | head -1)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spendifai-arch-amd64
+          path: build/arch/*.pkg.tar.zst
           retention-days: 14
 
   windows-wheel:
