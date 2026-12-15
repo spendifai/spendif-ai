@@ -82,9 +82,8 @@ fork → branch → commit → PR → review → merge
 
 ### The two long-lived branches
 
-`develop` is where work lands. `main` is what has been released: the website
-is served from it, the container image is published from it, and a release is
-a tag cut on it. So `main` moves once per release, by merging `develop`, and
+`develop` is where work lands. `main` is what has been released: the container
+image is published from it, and a release is a tag cut on it. So `main` moves once per release, by merging `develop`, and
 never by a direct push.
 
 A pull request therefore targets `develop`, not `main`, unless it repairs
@@ -114,11 +113,11 @@ LLM-only translations are an imperfect baseline: they all need human eyes. If yo
 
 ### Translation architecture
 
-Spendif.ai has **two areas** that require separate translations:
+The translations contributed to this repository cover the app interface:
 
 1. **Streamlit UI** — `sw_artifacts/ui/i18n/<lang>.json` — a flat key→string file per language. Loaded at runtime by the app. The key schema follows the convention `area.element` and `area.element.desc` for descriptions (e.g. `nav.import` + `nav.import.desc`).
 
-2. **Landing page** — `sw_artifacts/index.<lang>.html` — a complete HTML file per language. **Schema in transition**: we're migrating these to a JSON system similar to `ui/i18n/` (tracked in `backlog.json` AI-14). Until that refactor lands, landing translations are done by editing the HTML directly — see the [Landing page (transitional)](#landing-page-transitional) section below.
+The website https://spendif.ai is not in this repository. To report a mistake or a translation to improve on its pages, use the [feedback page](https://spendif.ai/feedback.html) and say which page and what text you propose.
 
 ### Translating the Streamlit UI (recommended — the easiest flow)
 
@@ -177,19 +176,6 @@ In the PR body include:
 - The language added or updated
 - How many keys you translated / verified
 - Any non-obvious terminology decisions (e.g. "I rendered `ledger` as `Hauptbuch` because...")
-
-### Landing page (transitional)
-
-**Current workflow (transitional)**: edit `sw_artifacts/<lang>/index.html` directly. Open the canonical English `sw_artifacts/index.html` alongside as a reference, change only visible text (NOT CSS, JS, or `href` URLs), save, PR.
-
-Practical tips:
-
-- Keep two editors or two tabs side by side: EN on the left, target language on the right
-- Search for `<h1>`, `<h2>`, `<h3>`, `<p>`, `<title>`, `<meta>` to find translatable strings
-- **Do NOT translate**: `<style>`, `<script>`, `href="..."`, shell snippets in `<code-body>` (curl/irm/bash), id tags (`id="install"`), tab labels (`🍎 macOS`), proper names (Spendify, Ollama, Streamlit, GitHub)
-- Update `<html lang="...">` at the top
-
-**Future workflow (post AI-14)**: we're working to bring landings onto a JSON system similar to `ui/i18n/`. Once it's ready, contributing a language will mean editing a single `i18n/landing/<lang>.json` file instead of an entire HTML. If you want to help unblock this refactor, see backlog item AI-14.
 
 ### Human review of existing LLM translations
 
