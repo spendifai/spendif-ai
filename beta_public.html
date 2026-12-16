@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.vemetric.com https://tally.so; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://hub.vemetric.com; frame-src https://tally.so https://www.youtube-nocookie.com; form-action 'self'; upgrade-insecure-requests" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <script>
+    window.vmtrcq = window.vmtrcq || [];
+    window.vmtrc = window.vmtrc || function (){window.vmtrcq.push(Array.prototype.slice.call(arguments))};
+  </script>
+  <script defer src="https://cdn.vemetric.com/main.js" id="vmtrc-scr" data-token="o10JyrtkgQ8RAn1q"></script>
+
+  <title>Spendif.ai: we are looking for beta testers</title>
+  <meta name="description" content="Try Spendif.ai, the app that puts the statements of all your banks in order, on your computer. Those who send feedback get a free license forever: places are limited." />
+  <link rel="canonical" href="https://spendif.ai/beta_public.html" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0d1117;
+      --surface:  #161b22;
+      --surface2: #21262d;
+      --border:   #30363d;
+      --blue:     #58a6ff;
+      --green:    #3fb950;
+      --text:     #e6edf3;
+      --muted:    #b1bac4;
+      --radius:   12px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav {
+      background: rgba(13,17,23,0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      flex-shrink: 0;
+    }
+    .nav-logo {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .nav-logo span { color: var(--blue); }
+    .nav-badge {
+      font-size: .75rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--green);
+      padding: .2rem .7rem;
+      border-radius: 100px;
+      letter-spacing: .04em;
+      font-weight: 600;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 1rem;
+    }
+    h1 {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin-bottom: .6rem;
+      text-align: center;
+    }
+    .sub {
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto 2.2rem;
+      text-align: center;
+    }
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 2rem 0 .6rem;
+    }
+    p { margin-bottom: .8rem; }
+    ol, ul { margin: 0 0 .8rem 1.3rem; }
+    li { margin-bottom: .35rem; }
+    a { color: var(--blue); }
+
+    .offer {
+      background: var(--surface);
+      border: 1px solid var(--green);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.4rem;
+      margin: 1.5rem 0;
+    }
+    .offer strong { color: var(--green); }
+
+    .promise {
+      background: var(--surface);
+      border-left: 3px solid var(--blue);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 1rem 1.2rem;
+      margin: 1rem 0;
+    }
+
+    .form-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: .5rem;
+      margin-top: 1rem;
+    }
+    .form-wrap iframe {
+      width: 100%;
+      border: 0;
+      
+      min-height: 360px;
+      background: transparent;
+    }
+    .small { color: var(--muted); font-size: .85rem; }
+
+    .seats {
+      text-align: center;
+      margin: 0 auto 1.5rem;
+      max-width: 420px;
+    }
+    .seats-count { font-size: 1.05rem; margin-bottom: .5rem; }
+    .seats-count strong { color: var(--green); font-size: 1.4rem; }
+    .seats-bar {
+      height: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .seats-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--green);
+      transition: width .6s ease;
+    }
+    .closed-note {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      margin: 1rem 0;
+    }
+    body.beta-closed .closed-note { display: block; }
+    body.beta-closed .open-only { display: none; }
+    body.beta-closed .seats-fill { background: var(--muted); }
+    body.beta-closed .seats-count strong { color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: .82rem;
+      flex-shrink: 0;
+      margin-top: 2rem;
+    }
+    footer a { text-decoration: none; }
+
+    .videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1rem; margin: .8rem 0 1rem; }
+    .video { margin: 0; }
+    .video iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #000; display: block; }
+    .video figcaption { font-size: .85rem; color: var(--muted); margin-top: .35rem; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="https://spendif.ai/">💸 Spendif<span>.ai</span></a>
+    <span class="nav-badge" id="seats-badge">Beta · limited places</span>
+  </nav>
+
+  <main>
+    <h1>We are looking for people to try Spendif.ai</h1>
+    <p class="sub">A desktop app that puts the statements of all your banks in order, without sending them anywhere.</p>
+
+    <div class="closed-note">
+      <p><strong>All the free licenses have been taken: thank you to everyone who tried the app and wrote to us.</strong></p>
+      <p style="margin-bottom:0">The app is still free to download. You can still join the waiting list below: if we open more places, they will go in order of real feedback, not of sign-up.</p>
+    </div>
+
+    <h2>What it is</h2>
+    <p>You download your statement from your bank as CSV or Excel, drag it into the app, and Spendif.ai recognises the columns, the sign of income and expenses, transfers between your own accounts and the category of each transaction. All your banks end up in a single register.</p>
+    <p>No account and no connection to your bank. The model that assigns categories can run on your computer: in that case your transactions never leave your disk.</p>
+
+    <div class="offer open-only">
+      <p><strong>We have a limited number of places: the first people who send real feedback get a free license forever.</strong></p>
+      <p style="margin-bottom:0">Today the app is free to download. When it becomes paid it will cost 19.99 euros a year: whoever gets the license now will never pay, neither for this version nor for later ones.</p>
+    </div>
+
+    <h2>What to expect</h2>
+    <p>Three short videos, no audio, with subtitles: what the app looks like before you install it.</p>
+    <div class="videos">
+      <figure class="video">
+        <iframe src="https://www.youtube-nocookie.com/embed/-LX3FWOnFBQ?rel=0" title="Is that purchase really there?" loading="lazy"
+          allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <figcaption>Is that purchase really there?</figcaption>
+      </figure>
+      <figure class="video">
+        <iframe src="https://www.youtube-nocookie.com/embed/2dYMRBIVFik?rel=0" title="Two banks, one place" loading="lazy"
+          allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <figcaption>Two banks, one place</figcaption>
+      </figure>
+      <figure class="video">
+        <iframe src="https://www.youtube-nocookie.com/embed/Zc4pJGCNkSg?rel=0" title="Getting started" loading="lazy"
+          allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <figcaption>Getting started</figcaption>
+      </figure>
+    </div>
+
+    <h2>What we ask of you</h2>
+    <ol>
+      <li>Leave your email below.</li>
+      <li>Download the app for macOS (Apple Silicon), Windows or Linux and import at least one real statement of your own.</li>
+      <li>Write to us about what went well and what did not: where you got stuck, what it got wrong, what helped you. Three lines are enough, as long as they come from real use.</li>
+    </ol>
+    <p>A place is earned by feedback, not by signing up: licenses go to the first real pieces of feedback while places last, tied to the email they were sent from.</p>
+
+    <h2>The guarantee</h2>
+    <div class="promise">
+      <p>The license is valid as long as Spendif.ai is developed and distributed.</p>
+      <p style="margin-bottom:0">If the project stops, the latest version stays yours and keeps working on your computer: it does not depend on any server of ours.</p>
+    </div>
+    <p class="small">We will send you the license when the app becomes paid: until then you do not need it, the app already works in full.</p>
+
+    <h2 id="form-title">Leave your email</h2>
+    <div class="form-wrap">
+      
+      <iframe
+        data-tally-src="https://tally.so/embed/4ak86A?alignLeft=1&hideTitle=1&dynamicHeight=1"
+        loading="lazy"
+        title="Spendif.ai beta sign-up"></iframe>
+    </div>
+    <p class="small">We use your email only for the beta and the license, and we delete it if you ask us to.</p>
+
+    <p style="text-align:center;margin-top:1.8rem"><a href="/getting-started.html">Download the app and read how to install it</a></p>
+  </main>
+
+  <footer>
+    <p>Spendif.ai is built by one person · <a href="https://spendif.ai/">back to Spendif.ai</a></p>
+  </footer>
+
+  <script src="https://tally.so/widgets/embed.js" defer></script>
+
+  <script>
+    (function () {
+      fetch('/beta_seats.json', { cache: 'no-store' })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (seatsData) {
+          if (!seatsData || !seatsData.total || (seatsData.taken || 0) < seatsData.total) { return; }
+          document.body.classList.add('beta-closed');
+          document.getElementById('seats-badge').textContent = 'Beta · waiting list';
+          document.getElementById('form-title').textContent = 'Join the waiting list';
+        })
+        .catch(function () {  });
+    })();
+  </script>
+</body>
+</html>
