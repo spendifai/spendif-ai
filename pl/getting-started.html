@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.vemetric.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://hub.vemetric.com; frame-src 'none'; form-action 'self'; upgrade-insecure-requests" />
+  
+  <script src="/languages.js"></script>
+  <script src="/lang_switch.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spendif.ai: Instalacja i pierwsze uruchomienie</title>
+  <meta name="description" content="Pobierz Spendif.ai dla macOS, Windows lub Linux. Przewodnik krok po kroku po instalacji, pierwszym uruchomieniu i wstępnej konfiguracji." />
+  <meta property="og:title" content="Spendif.ai: Instalacja i pierwsze uruchomienie" />
+  <meta property="og:description" content="Trzy kroki: pobierz, zainstaluj, pierwsze uruchomienie. Wszystko offline, bez chmury." />
+
+  <link rel="canonical" href="https://spendif.ai/pl/getting-started.html" />
+  <link rel="alternate" hreflang="en" href="https://spendif.ai/getting-started.html" />
+  <link rel="alternate" hreflang="it" href="https://spendif.ai/it/getting-started.html" />
+  <link rel="alternate" hreflang="de" href="https://spendif.ai/de/getting-started.html" />
+  <link rel="alternate" hreflang="es" href="https://spendif.ai/es/getting-started.html" />
+  <link rel="alternate" hreflang="fr" href="https://spendif.ai/fr/getting-started.html" />
+  <link rel="alternate" hreflang="ja" href="https://spendif.ai/ja/getting-started.html" />
+  <link rel="alternate" hreflang="nl" href="https://spendif.ai/nl/getting-started.html" />
+  <link rel="alternate" hreflang="pl" href="https://spendif.ai/pl/getting-started.html" />
+  <link rel="alternate" hreflang="pt" href="https://spendif.ai/pt/getting-started.html" />
+  <link rel="alternate" hreflang="x-default" href="https://spendif.ai/getting-started.html" />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://spendif.ai/pl/getting-started.html" />
+  <meta property="og:site_name" content="Spendif.ai" />
+  <meta property="og:locale" content="pl_PL" />
+  <meta property="og:locale:alternate" content="it_IT" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:locale:alternate" content="de_DE" />
+  <meta property="og:locale:alternate" content="es_ES" />
+  <meta property="og:locale:alternate" content="fr_FR" />
+  <meta property="og:locale:alternate" content="ja_JP" />
+  <meta property="og:locale:alternate" content="nl_NL" />
+  <meta property="og:locale:alternate" content="pt_PT" />
+  <meta property="og:image" content="https://spendif.ai/og-image.pl.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://spendif.ai/og-image.pl.png" />
+  <script type="application/ld+json">
+  {
+      "@context": "https://schema.org",
+      "@type": "HowTo",
+      "name": "Spendif.ai: Instalacja i pierwsze uruchomienie",
+      "description": "Pobierz Spendif.ai dla macOS, Windows lub Linux. Przewodnik krok po kroku po instalacji, pierwszym uruchomieniu i wstępnej konfiguracji.",
+      "inLanguage": "pl",
+      "url": "https://spendif.ai/pl/getting-started.html",
+      "step": [
+          {
+              "@type": "HowToStep",
+              "position": 1,
+              "name": "Pobierz dla swojego systemu",
+              "url": "https://spendif.ai/pl/getting-started.html#download"
+          },
+          {
+              "@type": "HowToStep",
+              "position": 2,
+              "name": "Instaluj",
+              "url": "https://spendif.ai/pl/getting-started.html#install"
+          },
+          {
+              "@type": "HowToStep",
+              "position": 3,
+              "name": "Pierwsze uruchomienie",
+              "url": "https://spendif.ai/pl/getting-started.html#first-launch"
+          }
+      ],
+      "about": {
+          "@type": "SoftwareApplication",
+          "name": "Spendif.ai",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Windows, macOS, Linux",
+          "isAccessibleForFree": true,
+          "url": "https://spendif.ai/"
+      }
+  }
+  </script>
+
+  <script>
+    window.vmtrcq = window.vmtrcq || [];
+    window.vmtrc = window.vmtrc || function (){window.vmtrcq.push(Array.prototype.slice.call(arguments))};
+  </script>
+  <script defer src="https://cdn.vemetric.com/main.js" id="vmtrc-scr" data-token="o10JyrtkgQ8RAn1q"></script>
+
+  <style>
+    
+    .lang-menu {
+      position: relative;
+      margin-left: 1rem;
+      font-size: 0.78rem;
+    }
+    .lang-menu > summary {
+      list-style: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .lang-menu > summary::-webkit-details-marker { display: none; }
+    .lang-menu > summary:hover,
+    .lang-menu[open] > summary { color: var(--text); border-color: var(--blue); }
+    .lang-menu [data-lang-switcher] {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 0.35rem);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      min-width: 9.5rem;
+      padding: 0.3rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+    .lang-menu [data-lang-switcher] a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.35rem 0.6rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .lang-menu [data-lang-switcher] a:hover { color: var(--text); background: var(--surface2); }
+    
+    .lang-menu [data-lang-switcher] a[aria-current] { display: none; }
+    
+    .lang-menu:has([data-lang-switcher]:empty) { display: none; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg:#0d1117; --surface:#161b22; --surface2:#21262d; --border:#30363d; --blue:#58a6ff; --green:#3fb950; --purple:#bc8cff; --orange:#e3b341; --red:#f85149; --text:#e6edf3; --muted:#8b949e; --radius:12px; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; }
+    a { color: var(--blue); text-decoration: none; } a:hover { text-decoration: underline; }
+    .nav { position: sticky; top: 0; background: rgba(13,17,23,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); z-index: 100; }
+    .nav-inner { max-width: 1100px; margin: 0 auto; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .nav-brand { font-weight: 700; font-size: 1.15rem; } .nav-brand a { color: var(--text); }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+    .nav-links a { color: var(--muted); font-size: 0.95rem; }
+    .hero { padding: 4rem 1.5rem 2rem; text-align: center; }
+    .hero h1 { font-size: 2.4rem; line-height: 1.2; margin-bottom: 0.8rem; }
+    .hero .lead { font-size: 1.15rem; color: var(--muted); max-width: 640px; margin: 0 auto; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+    section { margin-top: 3.5rem; }
+    h2 { font-size: 1.6rem; margin-bottom: 1rem; }
+    h3 { font-size: 1.2rem; margin: 1.5rem 0 0.8rem; color: var(--text); }
+    p { color: var(--muted); margin-bottom: 0.8rem; }
+    .step-num { display: inline-block; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--blue); color: white; text-align: center; line-height: 2.2rem; font-weight: 700; margin-right: 0.8rem; vertical-align: middle; }
+    .dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+    .dl-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; transition: border-color 0.2s, transform 0.2s; }
+    .dl-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+    .dl-card h3 { margin: 0 0 0.5rem; color: var(--text); }
+    .dl-card .os-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .dl-card .ext { color: var(--muted); font-size: 0.85rem; font-family: monospace; margin-bottom: 1rem; }
+    .dl-btn { display: inline-block; background: var(--blue); color: white; padding: 0.6rem 1.1rem; border-radius: 8px; font-weight: 600; text-decoration: none; transition: opacity 0.2s; }
+    .dl-btn:hover { opacity: 0.9; text-decoration: none; }
+    .dl-notes { color: var(--muted); font-size: 0.85rem; margin-top: 0.8rem; }
+    
+    .dl-card.is-yours { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue) inset; }
+    .dl-meta { color: var(--muted); font-size: 0.8rem; margin-top: 0.5rem; font-variant-numeric: tabular-nums; min-height: 1em; }
+    .step { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 2rem 0; align-items: start; }
+    .step.reverse { grid-template-columns: 1fr 1fr; }
+    .step.reverse .step-text { order: 2; } .step.reverse .step-img { order: 1; }
+    @media (max-width: 720px) { .step, .step.reverse { grid-template-columns: 1fr; } .step.reverse .step-text, .step.reverse .step-img { order: 0; } }
+    .step-img { background: var(--surface2); border: 1px dashed var(--border); border-radius: var(--radius); aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.9rem; text-align: center; padding: 1rem; overflow: hidden; }
+    .step-img img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+    .step-img .ph { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+    .step-img .ph code { background: var(--bg); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; }
+
+    .step:has(.ph) { grid-template-columns: 1fr; }
+    .step-img:has(.ph) { display: none; }
+.features-list { list-style: none; padding: 0; margin: 1.5rem 0 0 0; }
+    .features-list li { padding: 1rem 1.2rem; background: var(--surface); border-radius: 8px; margin-bottom: 0.75rem; border-left: 3px solid var(--blue); color: var(--muted); }
+    .features-list li strong { color: var(--text); }
+    .features-list li .beta-tag { color: var(--orange); font-weight: 600; font-size: 0.85rem; margin-left: 0.3rem; }
+    .features-list li .beta-note { color: var(--muted); font-size: 0.85rem; font-style: italic; display: block; margin-top: 0.3rem; }
+    .note { background: var(--surface); border-left: 4px solid var(--orange); padding: 1rem 1.2rem; border-radius: 6px; margin: 1.5rem 0; }
+    .note strong { color: var(--orange); }
+    footer { border-top: 1px solid var(--border); padding: 2rem 1.5rem; text-align: center; color: var(--muted); font-size: 0.9rem; }
+    footer a { color: var(--blue); }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="nav-brand"><a href="/">Spendif.ai</a></div>
+      <div class="nav-links">
+        <a href="#what-you-get">Co otrzymujesz</a>
+        <a href="#download">Pobierz</a>
+        <a href="#install">Instaluj</a>
+        <a href="#first-launch">Pierwsze uruchomienie</a>
+        <details class="lang-menu">
+          <summary>🌐 Polski</summary>
+          <nav data-lang-switcher aria-label="Language"></nav>
+        </details>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <h1>Instalacja i pierwsze uruchomienie</h1>
+    <p class="lead">Trzy kroki, aby uruchomić Spendif.ai na komputerze: pobierz, zainstaluj, pierwsze uruchomienie. Wszystko offline, bez konta.</p>
+  </section>
+
+  <div class="wrap">
+
+    <section id="what-you-get">
+      <h2><span class="step-num" style="background:var(--green)">✨</span>Co otrzymujesz</h2>
+      <ul class="features-list">
+        <li><strong>Importuje CSV/XLSX z dowolnego banku</strong>: automatyczne rozpoznawanie formatu, bez ręcznego mapowania</li>
+        <li><strong>Kategoryzacja AI, w pełni offline</strong>: lokalny LLM w zestawie, chmura nie jest potrzebna</li>
+        <li><strong>Lokalna AI domyślnie</strong>: dane pozostają na Twoim komputerze; zdalny LLM jest opt-in i redaguje IBAN / karty / nazwiska właścicieli (kwoty i daty nadal podróżują: zobacz roadmap)</li>
+        <li><strong>Pięć języków</strong>: włoski, angielski, francuski, niemiecki, hiszpański</li>
+        <li><strong>Uzgadnianie karta-konto</strong> <span class="beta-tag">(beta)</span>: paruje obciążenia kartą z pierwotnymi wydatkami, aby uniknąć podwójnego liczenia<span class="beta-note">(przypadki brzegowe są jeszcze dopracowywane)</span></li>
+        <li><strong>Wykrywanie transferów wewnętrznych</strong> <span class="beta-tag">(beta)</span>: dopasowuje transfery między Twoimi kontami, aby nie zawyżały dashboardów<span class="beta-note">(przypadki brzegowe są jeszcze dopracowywane)</span></li>
+      </ul>
+    </section>
+    <section id="download">
+      <h2><span class="step-num">1</span>Pobierz dla swojego systemu</h2>
+
+      <div class="dl-grid">
+        <div class="dl-card">
+          <div class="os-icon">🍎</div>
+          <h3>macOS</h3>
+          <div class="ext">SpendifAi-*.dmg</div>
+          <a id="dl-mac" class="dl-btn" href="https://github.com/spendifai/spendif-ai/releases/latest/download/SpendifAi-arm64.dmg" target="_blank" rel="noopener noreferrer">Pobierz DMG</a>
+          <div class="dl-notes">macOS 12 Monterey lub nowszy. Tylko Apple Silicon (M1 lub nowszy).<br>Masz Maca z procesorem Intel? <a href="https://github.com/spendifai/spendif-ai/discussions" target="_blank" rel="noopener noreferrer">Napisz do nas</a>: wersja na Intela nie jest planowana, ale wystarczy jedna prośba, żeby to zmienić.</div>
+        </div>
+        <div class="dl-card">
+          <div class="os-icon">🪟</div>
+          <h3>Windows</h3>
+          <div class="ext">SpendifAi-*.msix</div>
+          <a id="dl-win" class="dl-btn" href="https://github.com/spendifai/spendif-ai/releases/latest/download/SpendifAi.msix" target="_blank" rel="noopener noreferrer">Pobierz MSIX</a>
+          <div class="dl-notes">Windows 10 1809+ / Windows 11. W fazie pre-alfa wymagany sideload + zaufany certyfikat.</div>
+        </div>
+        <div class="dl-card">
+          <div class="os-icon">🐧</div>
+          <h3>Debian / Ubuntu</h3>
+          <div class="ext">spendifai_*_amd64.deb</div>
+          <a id="dl-deb" class="dl-btn" href="https://github.com/spendifai/spendif-ai/releases/latest/download/spendifai_amd64.deb" target="_blank" rel="noopener noreferrer">Pobierz .deb</a>
+          <div class="dl-notes">Ubuntu 22.04+, Debian 12+, Mint 21+.<br>ARM64: <a id="dl-deb-arm64" href="https://github.com/spendifai/spendif-ai/releases/latest/download/spendifai_arm64.deb" target="_blank" rel="noopener noreferrer">spendifai_arm64.deb</a></div>
+        </div>
+        <div class="dl-card">
+          <div class="os-icon">🎩</div>
+          <h3>Fedora / RHEL</h3>
+          <div class="ext">spendifai-*.rpm</div>
+          <a id="dl-rpm" class="dl-btn" href="https://github.com/spendifai/spendif-ai/releases/latest/download/spendifai.rpm" target="_blank" rel="noopener noreferrer">Pobierz .rpm</a>
+          <div class="dl-notes">Fedora 40+, RHEL 9+, Rocky / Alma 9+.<br>ARM64: <a id="dl-rpm-aarch64" href="https://github.com/spendifai/spendif-ai/releases/latest/download/spendifai_aarch64.rpm" target="_blank" rel="noopener noreferrer">spendifai_aarch64.rpm</a></div>
+        </div>
+
+        <div class="dl-card">
+          <div class="os-icon">🏔️</div>
+          <h3>Arch Linux</h3>
+          <div class="ext">spendifai-*.pkg.tar.zst</div>
+          <a id="dl-arch" class="dl-btn" href="https://github.com/spendifai/spendif-ai/releases/latest/download/spendifai.pkg.tar.zst" target="_blank" rel="noopener noreferrer">Pobierz .pkg.tar.zst</a>
+          <div class="dl-notes">Arch, Manjaro, EndeavourOS<br><code>sudo pacman -Syu</code><br><code>sudo pacman -U ./spendifai-*.pkg.tar.zst</code></div>
+        </div>
+      </div>
+
+      <p class="dl-notes" style="margin-top:1.5rem">Szukasz konkretnej wersji? Zobacz <a href="https://github.com/spendifai/spendif-ai/releases" target="_blank" rel="noopener noreferrer">wszystkie wydania</a> · Kod źródłowy: <a href="https://github.com/spendifai/spendif-ai" target="_blank" rel="noopener noreferrer">spendifai/spendif-ai</a>.</p>
+    </section>
+
+    <section id="install">
+      <h2><span class="step-num">2</span>Instaluj</h2>
+
+      <div class="step">
+        <div class="step-text">
+          <h3>macOS: DMG</h3>
+          <p>1. Kliknij dwukrotnie pobrany plik <code>.dmg</code>.</p>
+          <p>2. Przeciągnij <strong>SpendifAi.app</strong> do folderu <strong>Programy</strong>.</p>
+          <p>3. Wysuń DMG (Cmd+E) i uruchom aplikację z Launchpada.</p>
+          <p>DMG jest podpisany certyfikatem Developer ID i notaryzowany przez Apple: macOS otwiera go bez ostrzeżeń.</p>
+          <p style="margin-top:1.2rem"><strong>Alternatywnie, przez Homebrew:</strong></p>
+          <p>
+            <code>brew tap spendifai/spendifai</code><br>
+            <code>brew trust --cask spendifai/spendifai/spendifai</code><br>
+            <code>brew install --cask spendifai</code>
+          </p>
+          <p>Od tej pory aktualizujesz przez <code>brew update &amp;&amp; brew upgrade --cask spendifai</code>.</p>
+        </div>
+        <div class="step-img">
+          <div class="ph"><div>📷 Zrzut ekranu</div><code>assets/screenshots/macos-dmg-dragdrop.png</code><div>(przeciąganie z DMG do Programów)</div></div>
+        </div>
+      </div>
+
+      <div class="step reverse">
+        <div class="step-text">
+          <h3>Windows: MSIX</h3>
+          <p>1. Kliknij dwukrotnie pobrany plik <code>.msix</code>.</p>
+          <p>2. Otworzy się wbudowany Instalator Aplikacji Windows. Kliknij <strong>Zainstaluj</strong>.</p>
+          <p>3. Aplikacja pojawi się w Menu Start: uruchom ją stamtąd.</p>
+          <p>Przez pierwsze kilka razy Windows może pokazać "System Windows ochronił Twój komputer": kliknij "Więcej informacji", a następnie "Uruchom mimo to". Ostrzeżenie znika, gdy certyfikat zbuduje reputację. Szczegóły w <a href="https://github.com/spendifai/spendif-ai/blob/main/docs/installation_windows.md" target="_blank" rel="noopener noreferrer">przewodniku</a>.</p>
+        </div>
+        <div class="step-img">
+          <div class="ph"><div>📷 Zrzut ekranu</div><code>assets/screenshots/windows-msix-install.png</code><div>(okno dialogowe Instalatora Aplikacji Windows)</div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-text">
+          <h3>Linux: .deb / .rpm</h3>
+          <p>Z terminala:</p>
+          <p><code>sudo apt install ./spendifai_*.deb</code> &nbsp;(Debian/Ubuntu)</p>
+          <p><code>sudo dnf install ./spendifai-*.rpm</code> &nbsp;(Fedora/RHEL)</p>
+          <p><code>postinst</code> instaluje tylko <code>uv</code>. Venv, pobranie modelu i <code>.env</code> dzieją się przy <strong>pierwszym uruchomieniu</strong>, które dlatego trwa kilka minut. <a href="https://github.com/spendifai/spendif-ai/blob/main/docs/installazione.en.md" target="_blank" rel="noopener noreferrer">Pełny przewodnik</a>.</p>
+        </div>
+        <div class="step-img">
+          <div class="ph"><div>📷 Zrzut ekranu</div><code>assets/screenshots/linux-deb-install.png</code><div>(wyjście terminala dpkg/dnf)</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="first-launch">
+      <h2><span class="step-num">3</span>Pierwsze uruchomienie</h2>
+      <p>Przy pierwszym uruchomieniu Spendif.ai konfiguruje środowisko: to najdłuższy krok, ale wykonywany tylko raz.</p>
+
+      <div class="note">
+        <strong>⏱ Wymagany czas:</strong> 5-15 minut na typowym domowym łączu. Wymagane wolne miejsce: ~5 GB.<br>
+        Trzymaj okno otwarte, dopóki pasek postępu nie zniknie.
+      </div>
+
+      <div class="step">
+        <div class="step-text">
+          <h3>3a. Splash + pobieranie modelu AI</h3>
+          <p>Podwójne kliknięcie otwiera natywne okno z <strong>ekranem powitalnym</strong> i paskiem postępu. Spendif.ai wykrywa dostępny RAM/VRAM i pobiera najbardziej odpowiedni LLM (Qwen 2.5, Gemma 3: rozmiary od 2 do 8 GB).</p>
+          <p>Model trafia do <code>~/.spendifai/models/</code> (macOS/Linux) lub <code>%APPDATA%\Spendif.ai\models\</code> (Windows) i przetrwa reinstalacje.</p>
+        </div>
+        <div class="step-img">
+          <div class="ph"><div>📷 Zrzut ekranu</div><code>assets/screenshots/splash-download-progress.png</code><div>(splash + postęp pobierania modelu)</div></div>
+        </div>
+      </div>
+
+      <div class="step reverse">
+        <div class="step-text">
+          <h3>3b. Kreator wprowadzający: 4 kroki</h3>
+          <p>Gdy model jest gotowy, splash ustępuje miejsca <strong>kreatorowi konfiguracji</strong>:</p>
+          <p>1. <strong>Język</strong>: taksonomia, format daty, separatory liczbowe.<br>
+             2. <strong>Właściciele</strong>: Twoje imię i warianty używane przez bank.<br>
+             3. <strong>Konta</strong>: konto bieżące, karty, gotówka.<br>
+             4. <strong>Potwierdź</strong>: wszystko jest zapisywane tylko tutaj, brak częściowej trwałości.</p>
+          <p>Żaden wybór nie jest ostateczny: możesz zmienić wszystko później w <em>Ustawieniach</em>.</p>
+        </div>
+        <div class="step-img">
+          <div class="ph"><div>📷 Zrzut ekranu</div><code>assets/screenshots/onboarding-step-1-language.png</code><div>(kreator krok 1: wybór języka)</div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-text">
+          <h3>3c. Aplikacja gotowa</h3>
+          <p>Po potwierdzeniu Spendif.ai tworzy bazę SQLite i przenosi Cię do strony <strong>Import</strong>. Stamtąd ładujesz pierwsze pliki CSV/XLSX z banku.</p>
+          <p>Przy kolejnych uruchomieniach przebieg to: podwójne kliknięcie → splash (1-2 sekundy) → aplikacja. Bez pobierania, bez kreatora.</p>
+        </div>
+        <div class="step-img">
+          <div class="ph"><div>📷 Zrzut ekranu</div><code>assets/screenshots/app-ready-import-page.png</code><div>(aplikacja gotowa, strona Import)</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="uninstall">
+      <h2>Odinstalowanie</h2>
+      <p>Nic nie zostaje na komputerze wbrew Twojej woli. Polecenie zależy od sposobu instalacji:</p>
+      <p>Nie pamiętasz, jak instalowałeś? Jeśli używałeś Terminala, to był Homebrew, w przeciwnym razie DMG.</p>
+      <p><strong>macOS, Homebrew:</strong> <code>brew uninstall --cask spendifai</code></p>
+      <p><strong>macOS, DMG:</strong> przeciągnij <code>SpendifAi.app</code> do Kosza</p>
+      <p><strong>Debian / Ubuntu:</strong> <code>sudo apt remove spendifai</code></p>
+      <p><strong>Fedora / RHEL:</strong> <code>sudo dnf remove spendifai</code></p>
+      <p><strong>Windows:</strong> Ustawienia &gt; Aplikacje &gt; Spendif.ai &gt; Odinstaluj</p>
+      <p><strong>Twoje dane pozostają, i tak ma być.</strong> W <code>~/.spendifai</code> (w Windows <code>%USERPROFILE%\.spendifai</code>) znajdują się baza transakcji, ustawienia i modele AI, w sumie kilka GB. Żadne z powyższych poleceń ich nie usuwa.</p>
+      <p><strong>Przed usunięciem wyeksportuj to, co chcesz zachować</strong>, ze strony Ledger: po usunięciu nie da się tego odzyskać.</p>
+      <p>Aby usunąć także dane: w Homebrew <code>brew uninstall --zap --cask spendifai</code>. W pozostałych przypadkach użyj deinstalatora dla swojego systemu (<a href="https://github.com/spendifai/spendif-ai/blob/main/packaging/macos/uninstall.sh" target="_blank" rel="noopener noreferrer">macOS</a>, <a href="https://github.com/spendifai/spendif-ai/blob/main/packaging/linux/uninstall.sh" target="_blank" rel="noopener noreferrer">Linux</a>, <a href="https://github.com/spendifai/spendif-ai/blob/main/packaging/windows/uninstall.ps1" target="_blank" rel="noopener noreferrer">Windows</a>), który pyta osobno o bazę danych i o modele, albo usuń folder ręcznie.</p>
+    </section>
+
+    <section id="help">
+      <h2>Masz problem?</h2>
+      <p>
+        Pełna dokumentacja:
+        <a href="https://github.com/spendifai/spendif-ai/blob/main/docs/installazione.en.md" target="_blank" rel="noopener noreferrer">przewodnik instalacji</a> ·
+        <a href="https://github.com/spendifai/spendif-ai/blob/main/docs/guida_utente.en.md" target="_blank" rel="noopener noreferrer">przewodnik użytkownika</a> ·
+        <a href="https://github.com/spendifai/spendif-ai/blob/main/docs/installation_macos.md" target="_blank" rel="noopener noreferrer">macOS szczegółowo</a> ·
+        <a href="https://github.com/spendifai/spendif-ai/blob/main/docs/installation_windows.md" target="_blank" rel="noopener noreferrer">Windows szczegółowo</a>.
+      </p>
+      <p>Błędy, pytania, prośby: <a href="https://github.com/spendifai/spendif-ai/issues" target="_blank" rel="noopener noreferrer">otwórz issue na GitHubie</a>.</p>
+      <p>Wolisz e-mail? Napisz na <a href="mailto:support@spendif.ai">support@spendif.ai</a>.</p>
+    </section>
+
+  </div>
+
+  <footer>
+    <p>© 2026 Luigi Corsaro · Spendif.ai · Licencja MIT · <a href="https://github.com/spendifai/spendif-ai" target="_blank" rel="noopener noreferrer">Kod źródłowy na GitHubie</a></p>
+  </footer>
+  
+  <script>
+  (function () {
+    var CARD_OF = { mac: 'dl-mac', win: 'dl-win', deb: 'dl-deb', rpm: 'dl-rpm', arch: 'dl-arch' };
+    var ALIAS = {
+      'dl-mac': 'SpendifAi-arm64.dmg',
+      'dl-win': 'SpendifAi.msix',
+      'dl-deb': 'spendifai_amd64.deb',
+      'dl-rpm': 'spendifai.rpm',
+      'dl-arch': 'spendifai.pkg.tar.zst'
+    };
+
+    function guessOs() {
+      var ua = navigator.userAgent || '';
+      var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+      if (/Android|iPhone|iPad|iPod/i.test(ua)) return null;
+      if (/Mac/i.test(plat) || /Mac OS X/i.test(ua)) return 'mac';
+      if (/Win/i.test(plat) || /Windows/i.test(ua)) return 'win';
+      if (/Linux|X11/i.test(plat + ' ' + ua)) {
+        if (/Arch|Manjaro|EndeavourOS/i.test(ua)) return 'arch';
+        return /Fedora|Red Hat|CentOS|Rocky|Alma|SUSE/i.test(ua) ? 'rpm' : 'deb';
+      }
+      return null;
+    }
+
+    var os = guessOs();
+    if (os) {
+      var btn = document.getElementById(CARD_OF[os]);
+      var card = btn && btn.closest('.dl-card');
+      if (card) {
+        card.classList.add('is-yours');
+        var grid = card.parentNode;
+        if (grid && grid.firstChild !== card) grid.insertBefore(card, grid.firstChild);
+      }
+    }
+
+    fetch('https://api.github.com/repos/spendifai/spendif-ai/releases/latest', { headers: { 'Accept': 'application/vnd.github+json' } })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (rel) {
+        var assets = (rel && rel.assets) || [];
+        var byName = {};
+        assets.forEach(function (a) { byName[a.name] = a; });
+        Object.keys(ALIAS).forEach(function (id) {
+          var el = document.getElementById(id);
+          var asset = byName[ALIAS[id]];
+          if (!el || !asset) return;
+          var card = el.closest('.dl-card');
+          if (!card) return;
+          var meta = card.querySelector('.dl-meta');
+          if (!meta) { meta = document.createElement('div'); meta.className = 'dl-meta'; card.appendChild(meta); }
+          meta.textContent = (rel.tag_name || '') + ' \u00b7 ' + Math.round(asset.size / 1048576) + ' MB';
+        });
+      })
+      .catch(function () {  });
+
+  })();
+  </script>
+</body>
+</html>
