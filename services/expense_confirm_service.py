@@ -6,6 +6,7 @@ and the writes of spec 32, 5. It never creates a movement.
 """
 from __future__ import annotations
 
+import json
 import sys
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
@@ -16,11 +17,13 @@ from decimal import Decimal
 from sqlalchemy import func, or_
 from sqlalchemy.orm import sessionmaker
 
+from core.home_assistant_notes import read_note
 from core.expense_confirm import WINDOW_DAYS, Candidate, Msg, ReceiptMatch, SiriItem, State, start, turn
 from core.siri_inbox import APP_ENTRY_PREFIX, INBOX_NAME, UNCLEAR_NAME, SiriReceipt, read_line
 from core.spoken_expense import new_part
 from db import repository
 from db.models import PendingReceipt, Transaction
+from services.home_assistant_service import HomeAssistantError
 from services.rule_service import RuleService
 from services.transaction_service import NOT_COUNTED_TYPES, TransactionService
 from support.logging import setup_logging
@@ -586,21 +589,7 @@ class ExpenseConfirmService:
                     receipts += self._siri_refund_or_withdrawal(got, notes, confirm)
                     saved += 1
                 elif isinstance(got, SiriReceipt):
-                    account = self.cash_account() if got.cash else None
-                    params = {"what": got.what, "amount": got.amount, "day": got.day}
-                    # The words name no category: the model proposes one, the user confirms (4.9).
-                    pair = got.pair or (self._model_category(got.what, pairs) if got.what else None)
-                    proposed = got.pair is None
-                    if account:                  # cash, and an account for it: a movement at once
-                        ref = self.cash_movement(got.day, got.amount, got.what, pair, account, proposed=proposed)
-                        notes.append(("expense.siri_note_cash", {**params, "account": account}))
-                    else:
-                        ref = self.save_receipt(got.day, got.amount, got.what, None if proposed else pair, got.cash)
-                        receipts.append(ref)
-                        notes.append(("expense.siri_note_saved", params))
-                    if proposed:
-                        confirm.append(SiriItem(kind="cash" if account else "receipt", ref=ref, what=got.what,
-                                                amount=got.amount, day=got.day, pair=pair, cash=got.cash))
+                    self._keep_expense(got, pairs, notes, confirm, receipts)
                     saved += 1
                 elif got:
                     kept.append(got)
@@ -613,6 +602,93 @@ class ExpenseConfirmService:
                 path.unlink(missing_ok=True)
         if saved or unclear:
             logger.info(f"expense_confirm: {saved} receipts from Siri saved, {unclear} sentences not understood")
+        return SiriReport(saved, unclear, notes, confirm, tuple(receipts))
+
+    def _keep_expense(self, got: SiriReceipt, pairs: list[tuple[str, str]], notes: list, confirm: list, receipts: list) -> None:
+        """Save one understood expense, from Siri or from Home Assistant: a
+        cash movement when paid in cash and there is a cash account, otherwise
+        a receipt that waits for the statement (spec 32, 4.4 and 4.4bis).
+
+        Args:
+            got: the expense as the words said it.
+            pairs: the expense categories of the taxonomy, as (category, subcategory).
+            notes: the (i18n key, values) notes for the box above the chat; one is appended.
+            confirm: the SiriItem list of the expenses whose category the user still confirms; appended when the model proposed it.
+            receipts: the ids of the receipts saved; appended when the expense became one.
+        """
+        account = self.cash_account() if got.cash else None
+        params = {"what": got.what, "amount": got.amount, "day": got.day}
+        # The words name no category: the model proposes one, the user confirms (4.9).
+        pair = got.pair or (self._model_category(got.what, pairs) if got.what else None)
+        proposed = got.pair is None
+        if account:                  # cash, and an account for it: a movement at once
+            ref = self.cash_movement(got.day, got.amount, got.what, pair, account, proposed=proposed)
+            notes.append(("expense.siri_note_cash", {**params, "account": account}))
+        else:
+            ref = self.save_receipt(got.day, got.amount, got.what, None if proposed else pair, got.cash)
+            receipts.append(ref)
+            notes.append(("expense.siri_note_saved", params))
+        if proposed:
+            confirm.append(SiriItem(kind="cash" if account else "receipt", ref=ref, what=got.what,
+                                    amount=got.amount, day=got.day, pair=pair, cash=got.cash))
+
+    # ── Spec 39: the notes written in Home Assistant ─────────────────────────
+
+    # The uids already saved whose removal from Home Assistant failed, as a JSON list (spec 39, 5.3).
+    _HA_SAVED_SETTING = "ha_saved_uids"
+
+    @staticmethod
+    def home_assistant_inbox() -> Path:
+        """The file that anchors the folder where the notes from Home Assistant
+        left to complete are kept: Home Assistant has no folder on this
+        computer, so they stay in the app's own data folder."""
+        return Path.home() / ".spendifai" / "home_assistant" / INBOX_NAME
+
+    def collect_home_assistant(self, home_assistant, inbox: Path, today: date | None = None) -> SiriReport:
+        """Read the notes written in Home Assistant: each becomes a cash
+        movement, a saved receipt or a sentence to complete, and is removed
+        from Home Assistant only once saved here (spec 39, 5.2 and 5.3).
+
+        Args:
+            home_assistant: the client of the instance, with get_notes() and remove_note(uid).
+            inbox: the anchor file of the folder that keeps the sentences to complete, as home_assistant_inbox gives it.
+            today: the day for a note without its written moment; None for today.
+
+        Raises:
+            HomeAssistantError: the notes could not be read; nothing was saved.
+        """
+        pairs = self.category_pairs()
+        saved = unclear = 0
+        notes: list[tuple[str, dict]] = []
+        confirm: list[SiriItem] = []
+        receipts: list[int] = []
+        with self._session() as s:
+            already = set(json.loads(repository.get_user_setting(s, self._HA_SAVED_SETTING, "[]") or "[]"))
+        still_there = set()
+        for note in home_assistant.get_notes():
+            if note.uid not in already:
+                got = read_note(note, pairs, today or self._today or date.today())
+                if isinstance(got, SiriReceipt):
+                    self._keep_expense(got, pairs, notes, confirm, receipts)
+                    saved += 1
+                elif got:
+                    inbox.parent.mkdir(parents=True, exist_ok=True)
+                    with open(inbox.with_name(UNCLEAR_NAME), "a", encoding="utf-8") as f:
+                        f.write(got + "\n")
+                    notes.append(("expense.siri_note_unclear", {"text": got}))
+                    unclear += 1
+            try:
+                home_assistant.remove_note(note.uid)
+            except HomeAssistantError as failure:
+                # Saved here and still there: remembered, so the next reading only retries the removal.
+                still_there.add(note.uid)
+                logger.warning(f"expense_confirm: a note saved from Home Assistant could not be removed there ({failure.reason})")
+        if still_there != already:
+            with self._session() as s:
+                repository.set_user_setting(s, self._HA_SAVED_SETTING, json.dumps(sorted(still_there)))
+                s.commit()
+        if saved or unclear:
+            logger.info(f"expense_confirm: {saved} notes from Home Assistant saved, {unclear} sentences not understood")
         return SiriReport(saved, unclear, notes, confirm, tuple(receipts))
 
     def _siri_refund_or_withdrawal(self, got: SiriReceipt, notes: list, confirm: list) -> list[int]:

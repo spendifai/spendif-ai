@@ -8,6 +8,7 @@ import sys
 
 import streamlit as st
 
+from ui.home_assistant_settings import render_home_assistant
 from ui.siri_install import render_phone_folder, render_siri_install
 
 from services.settings_service import SettingsService
@@ -292,6 +293,9 @@ def render_settings_page(engine):
     render_phone_folder(cfg_svc, settings, key="settings")
     if sys.platform == "darwin":
         render_siri_install(cfg_svc, settings, key="settings")
+
+    # ── Expense notes written in Home Assistant (spec 39, 5.1) ────────────────
+    render_home_assistant(cfg_svc, settings, key="settings")
 
     # ── Formato visualizzazione ────────────────────────────────────────────────
     st.subheader(t("settings.display_format"))

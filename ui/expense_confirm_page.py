@@ -18,6 +18,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from services.expense_confirm_service import ExpenseConfirmService
+from services.home_assistant_service import HomeAssistantClient, HomeAssistantError
 from services.rule_service import RuleService
 from services.settings_service import SettingsService
 from services.transaction_service import TransactionService
@@ -336,12 +337,44 @@ def _collect_siri(svc: ExpenseConfirmService, files) -> tuple[str | None, list]:
     return _siri_summary(report), list(report.confirm)
 
 
-def _siri_summary(report) -> str | None:
+def _collect_home_assistant(svc: ExpenseConfirmService, settings: dict) -> tuple[str | None, list]:
+    """The expense notes written in Home Assistant since the last look (spec
+    39, 5.2), read at every run of the page when an address and a token are
+    set. Returns the line for the box above the chat, or None, and the
+    expenses whose category the user still has to confirm. A failure is one
+    line in the same box and never stops the page: the notes stay in Home
+    Assistant (spec 39, 5.4).
+
+    Args:
+        svc: the expense confirm service of the page.
+        settings: the current settings, as SettingsService.get_all returns.
+    """
+    url, token = (settings.get("ha_url") or "").strip(), (settings.get("ha_token") or "").strip()
+    if not (url and token):
+        return None, []
+    try:
+        report = svc.collect_home_assistant(HomeAssistantClient(url, token), svc.home_assistant_inbox())
+    except HomeAssistantError as failure:
+        logger.warning(f"expense_confirm_page: Home Assistant could not be read ({failure.reason})")
+        # Said once per session and reason: the page runs again at every answer.
+        said = st.session_state.setdefault("_expense_ha_failures", set())
+        if failure.reason in said:
+            return None, []
+        said.add(failure.reason)
+        return t(f"expense.ha_{failure.reason}"), []
+    st.session_state.pop("_expense_ha_failures", None)
+    st.session_state.setdefault(_SIRI_NEW, set()).update(report.receipts)
+    summary = _siri_summary(report, key="expense.ha_summary")
+    return summary, list(report.confirm)
+
+
+def _siri_summary(report, key: str = "expense.siri_summary") -> str | None:
     """One line for what arrived from Siri: how many, and how many wait for
     the user, by what they wait for; None when nothing arrived.
 
     Args:
         report: the SiriReport of the reading.
+        key: the i18n key of the line, which names where the expenses came from.
     """
     arrived = report.saved + report.unclear
     if not arrived:
@@ -351,7 +384,7 @@ def _siri_summary(report) -> str | None:
         parts.append(t("expense.siri_to_confirm", n=len(report.confirm)))
     if report.unclear:
         parts.append(t("expense.siri_to_complete", n=report.unclear))
-    return t("expense.siri_summary", parts=", ".join(parts))
+    return t(key, parts=", ".join(parts))
 
 
 def _render_siri_notes() -> None:
@@ -383,6 +416,13 @@ def render_expense_confirm_page(engine) -> None:
     from_siri, to_confirm = _collect_siri(svc, siri_files)
     if from_siri:
         st.session_state.setdefault(_SIRI_NOTES, []).append(from_siri)
+    # The notes written in Home Assistant join the same path (spec 39, 5.2); their
+    # folder is in the list so that the sentences to complete kept there show below.
+    siri_files = [*siri_files, svc.home_assistant_inbox()]
+    from_home, home_to_confirm = _collect_home_assistant(svc, settings)
+    if from_home:
+        st.session_state.setdefault(_SIRI_NOTES, []).append(from_home)
+    to_confirm = [*to_confirm, *home_to_confirm]
     # New expenses from Siri to confirm start the conversation again from them (spec 32, 4.9).
     if (c_restart.button(t("expense.restart"), key="expense_restart") or _STATE not in st.session_state
             or to_confirm):
