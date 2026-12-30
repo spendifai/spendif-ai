@@ -1,7 +1,9 @@
-"""HomeAssistantClient: the two calls the desktop makes to Home Assistant (spec 39, 4.3).
+"""HomeAssistantClient: the two requests the desktop makes to Home Assistant (spec 39, 4.3).
 
 The desktop asks, Home Assistant never calls back: it is always on, the
-desktop is not. Only the two actions of the Spendif.ai integration are called.
+desktop is not. The requests go to the Spendif.ai integration's own endpoint,
+with the integration's own key: no Home Assistant token is involved, so a
+lost key opens the expense notes and nothing else of the house.
 """
 from __future__ import annotations
 
@@ -11,19 +13,20 @@ from core.home_assistant_notes import HomeAssistantNote, NewerContractError, par
 
 # A slow Home Assistant must not hold the page longer than this, in seconds (spec 39, 5.4).
 TIMEOUT_SECONDS = 5.0
-_DOMAIN = "spendifai"
+_NOTES_PATH = "/api/spendifai/notes"
+_KEY_HEADER = "X-Spendifai-Key"
 
 
 class HomeAssistantError(Exception):
     """A call to Home Assistant failed, for a reason the page can tell the user.
 
     Attributes:
-        reason: "unreachable" (no answer, or an answer that is not Home Assistant's), "unauthorized" (token refused),
+        reason: "unreachable" (no answer, or an answer that is not Home Assistant's), "unauthorized" (key refused),
             "not_installed" (the Spendif.ai integration is not there) or "newer_version" (its answer is newer than this desktop).
     """
 
     def __init__(self, reason: str) -> None:
-        """Keep the reason only: the token and the notes never enter the message.
+        """Keep the reason only: the key and the notes never enter the message.
 
         Args:
             reason: one of the four reasons of the class.
@@ -35,45 +38,36 @@ class HomeAssistantError(Exception):
 class HomeAssistantClient:
     """Reads the expense notes of one Home Assistant instance and removes the saved ones."""
 
-    def __init__(self, url: str, token: str, transport: httpx.BaseTransport | None = None) -> None:
+    def __init__(self, url: str, key: str, transport: httpx.BaseTransport | None = None) -> None:
         """Bind the client to an instance.
 
         Args:
             url: the instance's address, such as "http://homeassistant.local:8123"; a trailing slash is ignored.
-            token: the long-lived access token created in the Home Assistant profile.
+            key: the key the Spendif.ai integration showed when it was set up.
             transport: the httpx transport that answers the requests; None for the network. Tests pass a mock.
         """
         self._base = url.strip().rstrip("/")
-        self._headers = {"Authorization": f"Bearer {token.strip()}", "Content-Type": "application/json"}
+        self._headers = {_KEY_HEADER: key.strip()}
         self._transport = transport
 
-    def _call(self, action: str, data: dict, with_response: bool) -> dict | list:
-        """Call one action of the integration and return the decoded answer.
+    def _request(self, method: str, path: str) -> httpx.Response:
+        """Send one request to the integration's endpoint and return the answer, whatever its status.
 
         Args:
-            action: the action's name inside the integration's domain.
-            data: the action's data.
-            with_response: True for an action that returns data, which Home Assistant wants asked with "?return_response".
+            method: "GET" or "DELETE".
+            path: the path under the instance's address.
 
         Raises:
-            HomeAssistantError: with the reason of the failure.
+            HomeAssistantError: "unreachable" when no answer came, "unauthorized" when the key was refused.
         """
-        url = f"{self._base}/api/services/{_DOMAIN}/{action}" + ("?return_response" if with_response else "")
         try:
             with httpx.Client(timeout=TIMEOUT_SECONDS, transport=self._transport) as client:
-                answer = client.post(url, headers=self._headers, json=data)
+                answer = client.request(method, f"{self._base}{path}", headers=self._headers)
         except httpx.HTTPError:
-            raise HomeAssistantError("unreachable") from None        # "from None": the cause carries the request, and with it the token
+            raise HomeAssistantError("unreachable") from None        # "from None": the cause carries the request, and with it the key
         if answer.status_code == 401:
             raise HomeAssistantError("unauthorized")
-        if answer.status_code in (400, 404):                         # Home Assistant answers 400 to an action it does not know
-            raise HomeAssistantError("not_installed")
-        if answer.status_code != 200:
-            raise HomeAssistantError("unreachable")
-        try:
-            return answer.json()
-        except ValueError:
-            raise HomeAssistantError("unreachable") from None
+        return answer
 
     def get_notes(self) -> list[HomeAssistantNote]:
         """The notes not read yet, oldest first.
@@ -81,21 +75,27 @@ class HomeAssistantClient:
         Raises:
             HomeAssistantError: with the reason of the failure.
         """
-        answer = self._call("get_notes", {}, with_response=True)
+        answer = self._request("GET", _NOTES_PATH)
+        if answer.status_code == 404:                                # Home Assistant is there, the integration's endpoint is not
+            raise HomeAssistantError("not_installed")
+        if answer.status_code != 200:
+            raise HomeAssistantError("unreachable")
         try:
-            return parse_notes(answer["service_response"])
+            return parse_notes(answer.json())
         except NewerContractError:
             raise HomeAssistantError("newer_version") from None
         except (KeyError, TypeError, ValueError):
             raise HomeAssistantError("unreachable") from None
 
     def remove_note(self, uid: str) -> None:
-        """Remove a note the desktop has saved.
+        """Remove a note the desktop has saved; a note already gone is not an error.
 
         Args:
             uid: the note's identifier, as get_notes returned it.
 
         Raises:
-            HomeAssistantError: with the reason of the failure; "not_installed" also when the note is no longer there.
+            HomeAssistantError: with the reason of the failure.
         """
-        self._call("remove_note", {"uid": uid}, with_response=False)
+        answer = self._request("DELETE", f"{_NOTES_PATH}/{uid}")
+        if answer.status_code not in (200, 404):
+            raise HomeAssistantError("unreachable")

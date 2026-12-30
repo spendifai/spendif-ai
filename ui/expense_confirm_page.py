@@ -339,7 +339,7 @@ def _collect_siri(svc: ExpenseConfirmService, files) -> tuple[str | None, list]:
 
 def _collect_home_assistant(svc: ExpenseConfirmService, settings: dict) -> tuple[str | None, list]:
     """The expense notes written in Home Assistant since the last look (spec
-    39, 5.2), read at every run of the page when an address and a token are
+    39, 5.2), read at every run of the page when an address and a key are
     set. Returns the line for the box above the chat, or None, and the
     expenses whose category the user still has to confirm. A failure is one
     line in the same box and never stops the page: the notes stay in Home
@@ -349,11 +349,11 @@ def _collect_home_assistant(svc: ExpenseConfirmService, settings: dict) -> tuple
         svc: the expense confirm service of the page.
         settings: the current settings, as SettingsService.get_all returns.
     """
-    url, token = (settings.get("ha_url") or "").strip(), (settings.get("ha_token") or "").strip()
-    if not (url and token):
+    url, ha_key = (settings.get("ha_url") or "").strip(), (settings.get("ha_key") or "").strip()
+    if not (url and ha_key):
         return None, []
     try:
-        report = svc.collect_home_assistant(HomeAssistantClient(url, token), svc.home_assistant_inbox())
+        report = svc.collect_home_assistant(HomeAssistantClient(url, ha_key), svc.home_assistant_inbox())
     except HomeAssistantError as failure:
         logger.warning(f"expense_confirm_page: Home Assistant could not be read ({failure.reason})")
         # Said once per session and reason: the page runs again at every answer.

@@ -2,7 +2,6 @@
 client and what the ledger does with each note."""
 from __future__ import annotations
 
-import json
 from datetime import date
 from decimal import Decimal
 
@@ -74,52 +73,62 @@ def _client(handler) -> HomeAssistantClient:
     Args:
         handler: takes the httpx.Request and returns the httpx.Response.
     """
-    return HomeAssistantClient("http://ha.local:8123/", "secret-token", transport=httpx.MockTransport(handler))
+    return HomeAssistantClient("http://ha.local:8123/", "secret-key", transport=httpx.MockTransport(handler))
 
 
-def test_get_notes_calls_the_action_with_the_token_and_returns_the_notes():
+def test_get_notes_asks_the_integration_with_its_key_and_returns_the_notes():
     seen = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
-        seen["url"], seen["auth"] = str(request.url), request.headers["authorization"]
-        return httpx.Response(200, json={"changed_states": [], "service_response": {"version": 1, "notes": [
-            {"uid": "a", "text": "12 caffè", "written_at": "2026-12-30 16:44", "expense_date": None}]}})
+        seen["method"], seen["url"], seen["key"] = request.method, str(request.url), request.headers["x-spendifai-key"]
+        seen["authorization"] = request.headers.get("authorization")
+        return httpx.Response(200, json={"version": 1, "notes": [{"uid": "a", "text": "12 caffè", "written_at": "2026-12-30 16:44", "expense_date": None}]})
 
     assert _client(handler).get_notes() == [_note("12 caffè", uid="a")]
-    assert seen == {"url": "http://ha.local:8123/api/services/spendifai/get_notes?return_response", "auth": "Bearer secret-token"}
+    assert seen == {"method": "GET", "url": "http://ha.local:8123/api/spendifai/notes", "key": "secret-key", "authorization": None}
 
 
-def test_remove_note_sends_the_uid():
+def test_remove_note_deletes_the_note_by_uid():
     seen = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
-        seen["path"], seen["body"] = request.url.path, json.loads(request.content)
-        return httpx.Response(200, json=[])
+        seen["method"], seen["path"] = request.method, request.url.path
+        return httpx.Response(200, json={})
 
     _client(handler).remove_note("a")
-    assert seen == {"path": "/api/services/spendifai/remove_note", "body": {"uid": "a"}}
+    assert seen == {"method": "DELETE", "path": "/api/spendifai/notes/a"}
 
 
-@pytest.mark.parametrize(("status", "reason"), [(401, "unauthorized"), (400, "not_installed"), (404, "not_installed"), (500, "unreachable")])
+def test_removing_a_note_already_gone_is_not_an_error():
+    _client(lambda request: httpx.Response(404)).remove_note("a")
+
+
+@pytest.mark.parametrize(("status", "reason"), [(401, "unauthorized"), (404, "not_installed"), (500, "unreachable")])
 def test_each_failure_has_its_reason(status, reason):
     with pytest.raises(HomeAssistantError) as raised:
         _client(lambda request: httpx.Response(status, text="x")).get_notes()
     assert raised.value.reason == reason
 
 
-def test_no_answer_is_unreachable_and_the_token_is_never_in_the_error():
+def test_a_refused_key_stops_the_removal_too():
+    with pytest.raises(HomeAssistantError) as raised:
+        _client(lambda request: httpx.Response(401)).remove_note("a")
+    assert raised.value.reason == "unauthorized"
+
+
+def test_no_answer_is_unreachable_and_the_key_is_never_in_the_error():
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("refused", request=request)
 
     with pytest.raises(HomeAssistantError) as raised:
         _client(handler).get_notes()
     assert raised.value.reason == "unreachable"
-    assert "secret-token" not in str(raised.value)
+    assert "secret-key" not in str(raised.value)
 
 
 def test_a_newer_contract_is_its_own_reason():
     with pytest.raises(HomeAssistantError) as raised:
-        _client(lambda request: httpx.Response(200, json={"service_response": {"version": 99, "notes": []}})).get_notes()
+        _client(lambda request: httpx.Response(200, json={"version": 99, "notes": []})).get_notes()
     assert raised.value.reason == "newer_version"
 
 
